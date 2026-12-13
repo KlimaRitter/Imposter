@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
 import '../l10n/strings.dart';
+import '../widgets/groovy.dart';
 import '../state/app_state.dart';
 import 'pass_screen.dart';
 
@@ -229,17 +230,12 @@ class _ResultScreenState extends State<ResultScreen> {
                           children: [
                             SizedBox(
                               width: double.infinity,
-                              child: FilledButton.icon(
-                                style: FilledButton.styleFrom(
-                                  minimumSize: const Size(64, 60),
-                                ),
+                              child: GroovyButton(
                                 onPressed: _nextRound,
-                                icon: const Icon(Icons.replay_rounded),
-                                label: Text(
-                                  _outcome == null
-                                      ? context.l.t('nextRoundNoPts')
-                                      : context.l.t('nextRound'),
-                                ),
+                                icon: Icons.replay_rounded,
+                                label: _outcome == null
+                                    ? context.l.t('nextRoundNoPts')
+                                    : context.l.t('nextRound'),
                               ),
                             ),
                             const SizedBox(height: 10),
@@ -294,12 +290,10 @@ class _HiddenCard extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton.icon(
+            GroovyButton(
               onPressed: onReveal,
-              icon: const Icon(Icons.visibility_rounded),
-              label: Text(
-                context.l.t(multi ? 'showImposters' : 'showImposter'),
-              ),
+              icon: Icons.visibility_rounded,
+              label: context.l.t(multi ? 'showImposters' : 'showImposter'),
             ),
           ],
         ),
@@ -327,8 +321,8 @@ class _ImposterCard extends StatelessWidget {
               multi ? context.l.t('impostersWere') : context.l.t('imposterWas'),
               style: tt.labelLarge?.copyWith(
                 letterSpacing: context.ls(1.6),
-                color: cs.error,
-                fontWeight: FontWeight.w700,
+                color: Groovy.plum,
+                fontWeight: FontWeight.w800,
               ),
             ),
             const SizedBox(height: 18),
@@ -347,7 +341,7 @@ class _ImposterCard extends StatelessWidget {
                           width: multi ? 72 : 96,
                           height: multi ? 72 : 96,
                           decoration: BoxDecoration(
-                            color: cs.error,
+                            color: Groovy.plum,
                             borderRadius: BorderRadius.circular(
                               multi ? 26 : 34,
                             ),
@@ -355,10 +349,9 @@ class _ImposterCard extends StatelessWidget {
                           alignment: Alignment.center,
                           child: Text(
                             context.initial(n),
-                            style: TextStyle(
-                              fontSize: multi ? 32 : 42,
-                              fontWeight: FontWeight.w700,
-                              color: cs.onError,
+                            style: tt.displaySmall?.copyWith(
+                              fontSize: multi ? 32 : 44,
+                              color: Groovy.yellow,
                             ),
                           ),
                         ),
@@ -367,10 +360,7 @@ class _ImposterCard extends StatelessWidget {
                       Text(
                         n,
                         style: (multi ? tt.headlineMedium : tt.displaySmall)
-                            ?.copyWith(
-                              color: cs.onErrorContainer,
-                              fontWeight: FontWeight.w800,
-                            ),
+                            ?.copyWith(color: Groovy.plum),
                       ),
                     ],
                   ),

@@ -51,3 +51,12 @@ Drei Weiterentwicklungen von „Groovy Seventies“ mit anderen Schriften und Fa
 
 ## C – Lavendel-Pastell
 ![Lavendel-Pastell](groovy-C.png)
+
+---
+
+# Umgesetzt: Groovy Seventies (Vorschlag 2)
+
+Auf diesem Branch ist die App auf Vorschlag 2 umgebaut.
+
+![Ablauf](umgesetzt-groovy.png)
+![Arabisch, Türkisch, Punkte](umgesetzt-sprachen.png)

@@ -6,6 +6,7 @@ import 'package:imposter/data/words.dart';
 import 'package:imposter/l10n/strings.dart';
 import 'package:imposter/main.dart';
 import 'package:imposter/state/app_state.dart';
+import 'package:imposter/widgets/groovy.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -237,7 +238,7 @@ void main() {
         expect(find.text(l.t('youAreImposter')), findsNothing);
         expect(find.text(r.word), findsNothing);
 
-        await tester.tap(find.byType(FilledButton));
+        await tester.tap(find.byType(GroovyButton));
         await tester.pumpAndSettle();
       }
 

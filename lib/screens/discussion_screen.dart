@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
 import '../l10n/strings.dart';
+import '../widgets/groovy.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'result_screen.dart';
@@ -143,13 +144,13 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                           children: [
                             CircleAvatar(
                               radius: 14,
-                              backgroundColor: cs.surface,
+                              backgroundColor: Groovy.plum,
                               child: Text(
                                 context.initial(starter),
-                                style: TextStyle(
+                                style: const TextStyle(
                                   fontSize: 13,
-                                  fontWeight: FontWeight.w700,
-                                  color: sfg,
+                                  fontWeight: FontWeight.w800,
+                                  color: Groovy.yellow,
                                 ),
                               ),
                             ),
@@ -254,6 +255,8 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                                     ? context.l.t('pause')
                                     : context.l.t('resume')),
                           style: IconButton.styleFrom(
+                            backgroundColor: Groovy.cream,
+                            foregroundColor: Groovy.night,
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
                             ),
@@ -272,13 +275,10 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                       const SizedBox(width: 12),
                     ],
                     Expanded(
-                      child: FilledButton.icon(
-                        style: FilledButton.styleFrom(
-                          minimumSize: const Size(64, 60),
-                        ),
+                      child: GroovyButton(
                         onPressed: _reveal,
-                        icon: const Icon(Icons.visibility_rounded),
-                        label: Text(context.l.t('revealImposter')),
+                        icon: Icons.visibility_rounded,
+                        label: context.l.t('revealImposter'),
                       ),
                     ),
                   ],
@@ -344,7 +344,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                     color: ringColor,
                     backgroundColor: _done
                         ? cs.errorContainer
-                        : cs.primaryContainer,
+                        : Groovy.cream.withValues(alpha: 0.12),
                   ),
                 ),
                 Column(
@@ -353,8 +353,6 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                     Text(
                       _done ? context.l.t('timeUp') : '$mm:$ss',
                       style: tt.displayMedium?.copyWith(
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: context.ls(-2),
                         color: _done ? cs.error : cs.onSurface,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),

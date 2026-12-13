@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/groovy.dart';
 import 'discussion_screen.dart';
 
 /// Das Handy wird herumgereicht. Jede Person hält die Karte gedrückt,
@@ -82,10 +83,18 @@ class _PassScreenState extends State<PassScreen> {
     final isLast = _index == n - 1;
     final imp = r.isImposter(_index);
 
-    // Farben der Karte: neutral → Rolle.
-    final cardColor = !_holding
-        ? cs.surfaceContainerHigh
-        : (imp ? cs.errorContainer : cs.primary);
+    // Karte: Petrol → Wort (Abendhimmel) oder Imposter (Regenbogen-Ringe).
+    final cardDeco = BoxDecoration(
+      color: _holding ? (imp ? Groovy.pink : null) : Groovy.petrolCard,
+      gradient: _holding && !imp
+          ? const LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [Groovy.petrolHigh, Groovy.night, Groovy.plum],
+            )
+          : null,
+      borderRadius: BorderRadius.circular(_holding ? 40 : 32),
+    );
 
     return PopScope(
       canPop: false,
@@ -147,12 +156,7 @@ class _PassScreenState extends State<PassScreen> {
                         duration: const Duration(milliseconds: 220),
                         curve: Curves.easeOutCubic,
                         width: double.infinity,
-                        decoration: BoxDecoration(
-                          color: cardColor,
-                          borderRadius: BorderRadius.circular(
-                            _holding ? 40 : 32,
-                          ),
-                        ),
+                        decoration: cardDeco,
                         clipBehavior: Clip.antiAlias,
                         child: AnimatedSwitcher(
                           duration: const Duration(milliseconds: 180),
@@ -187,23 +191,19 @@ class _PassScreenState extends State<PassScreen> {
                       ? SizedBox(
                           key: const ValueKey('next'),
                           width: double.infinity,
-                          child: FilledButton.icon(
-                            style: FilledButton.styleFrom(
-                              minimumSize: const Size(64, 60),
-                            ),
+                          child: GroovyButton(
                             onPressed: _holding ? null : _next,
-                            icon: Icon(
-                              isLast
-                                  ? Icons.forum_rounded
-                                  : Icons.arrow_forward_rounded,
-                            ),
-                            label: Text(
-                              isLast
-                                  ? context.l.t('allReady')
-                                  : context.l.t('passTo', {
-                                      'name': r.players[_index + 1],
-                                    }),
-                            ),
+                            solid: isLast ? null : Groovy.cream,
+                            foreground: isLast ? Groovy.plum : Groovy.night,
+                            trailingIcon: !isLast,
+                            icon: isLast
+                                ? Icons.forum_rounded
+                                : Icons.arrow_forward_rounded,
+                            label: isLast
+                                ? context.l.t('allReady')
+                                : context.l.t('passTo', {
+                                    'name': r.players[_index + 1],
+                                  }),
                           ),
                         )
                       : SizedBox(
@@ -260,9 +260,8 @@ class _PassFace extends StatelessWidget {
                   alignment: Alignment.center,
                   child: Text(
                     context.initial(name),
-                    style: TextStyle(
-                      fontSize: compact ? 36 : 48,
-                      fontWeight: FontWeight.w700,
+                    style: tt.displaySmall?.copyWith(
+                      fontSize: compact ? 38 : 50,
                       color: fg,
                     ),
                   ),
@@ -272,8 +271,8 @@ class _PassFace extends StatelessWidget {
               Text(
                 seen ? context.l.t('seenQ') : context.l.t('giveTo'),
                 style: tt.titleMedium?.copyWith(
-                  color: cs.onSurfaceVariant,
-                  fontWeight: FontWeight.w400,
+                  color: Groovy.yellow,
+                  fontWeight: FontWeight.w700,
                 ),
               ),
               const SizedBox(height: 4),
@@ -282,9 +281,9 @@ class _PassFace extends StatelessWidget {
                 child: Text(
                   name,
                   style: tt.displayMedium?.copyWith(
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: context.ls(-1.5),
-                    color: cs.onSurface,
+                    shadows: const [
+                      Shadow(color: Groovy.pink, offset: Offset(3, 3)),
+                    ],
                   ),
                 ),
               ),
@@ -292,14 +291,14 @@ class _PassFace extends StatelessWidget {
               Container(
                 width: 72,
                 height: 72,
-                decoration: BoxDecoration(
-                  color: cs.primary,
+                decoration: const BoxDecoration(
+                  gradient: Groovy.sunset,
                   shape: BoxShape.circle,
                 ),
-                child: Icon(
+                child: const Icon(
                   Icons.fingerprint_rounded,
                   size: 40,
-                  color: cs.onPrimary,
+                  color: Groovy.plum,
                 ),
               ),
               const SizedBox(height: 12),
@@ -330,132 +329,156 @@ class _RoleFace extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final fg = imposter ? cs.onErrorContainer : cs.onPrimary;
-    final deco = imposter
-        ? cs.error.withValues(alpha: 0.07)
-        : cs.onPrimary.withValues(alpha: 0.07);
+    const fg = Groovy.cream;
 
-    return Stack(
-      children: [
-        Positioned(
-          top: -140,
-          right: -150,
-          child: _Blob(size: 360, color: deco, angle: 0.3),
-        ),
-        Positioned(
-          bottom: -110,
-          left: -90,
-          child: _Blob(size: 240, color: deco, angle: -0.2),
-        ),
-        Positioned.fill(
-          child: Padding(
-            padding: const EdgeInsets.all(28),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: imposter
-                  ? [
-                      Transform.rotate(
-                        angle: 0.14,
-                        child: Container(
-                          width: 88,
-                          height: 88,
-                          decoration: BoxDecoration(
-                            color: cs.error,
-                            borderRadius: BorderRadius.circular(30),
-                          ),
-                          child: Icon(
-                            Icons.theater_comedy_rounded,
-                            size: 46,
-                            color: cs.onError,
-                          ),
-                        ),
+    if (imposter) {
+      return Stack(
+        children: [
+          const Positioned.fill(child: RainbowRings()),
+          Positioned.fill(
+            child: Container(
+              margin: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: Groovy.plum,
+                borderRadius: BorderRadius.circular(30),
+                border: Border.all(color: Groovy.cream, width: 4),
+              ),
+              padding: const EdgeInsets.all(24),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Container(
+                    width: 92,
+                    height: 92,
+                    decoration: const BoxDecoration(
+                      shape: BoxShape.circle,
+                      gradient: LinearGradient(
+                        begin: Alignment.topLeft,
+                        end: Alignment.bottomRight,
+                        colors: [Groovy.yellow, Groovy.pink],
                       ),
-                      const SizedBox(height: 28),
-                      Text(
-                        context.l.t('pssst'),
-                        style: tt.labelLarge?.copyWith(
-                          letterSpacing: context.ls(1.6),
-                          color: cs.error,
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(
-                        context.l.t('youAreImposter'),
-                        textAlign: TextAlign.center,
-                        style: tt.displaySmall?.copyWith(
-                          color: fg,
-                          height: 1.1,
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      if (round.showHint)
-                        _Pill(
-                          icon: Icons.lightbulb_outline_rounded,
-                          text: context.l.t('hintLabel', {
-                            'cat': round.category.name,
-                          }),
-                          bg: cs.surface,
-                          fg: cs.error,
-                        )
-                      else
-                        Text(
-                          context.l.t('noHint'),
-                          style: tt.bodyLarge?.copyWith(color: fg),
-                        ),
-                      const SizedBox(height: 20),
-                      Text(
-                        context.l.t('impTip'),
-                        textAlign: TextAlign.center,
-                        style: tt.bodyLarge?.copyWith(
-                          color: fg.withValues(alpha: 0.85),
-                          height: 1.4,
-                        ),
-                      ),
-                    ]
-                  : [
-                      Text(
-                        context.l.t('yourWord'),
-                        style: tt.labelLarge?.copyWith(
-                          letterSpacing: context.ls(1.6),
-                          color: fg.withValues(alpha: 0.85),
-                          fontWeight: FontWeight.w700,
-                        ),
-                      ),
-                      const SizedBox(height: 16),
-                      FittedBox(
-                        fit: BoxFit.scaleDown,
-                        child: Text(
-                          round.word,
-                          style: tt.displayLarge?.copyWith(
-                            color: fg,
-                            fontWeight: FontWeight.w800,
-                            letterSpacing: context.ls(-2),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 20),
-                      _Pill(
-                        icon: Icons.sell_outlined,
-                        text: round.category.name,
-                        bg: fg.withValues(alpha: 0.18),
-                        fg: fg,
-                      ),
-                      const SizedBox(height: 28),
-                      Text(
-                        context.l.t('keepSecret'),
-                        textAlign: TextAlign.center,
-                        style: tt.bodyLarge?.copyWith(
-                          color: fg.withValues(alpha: 0.85),
-                        ),
-                      ),
-                    ],
+                    ),
+                    child: const Icon(
+                      Icons.theater_comedy_rounded,
+                      size: 48,
+                      color: Groovy.plum,
+                    ),
+                  ),
+                  const SizedBox(height: 24),
+                  Text(
+                    context.l.t('pssst'),
+                    style: tt.labelLarge?.copyWith(
+                      letterSpacing: context.ls(1.6),
+                      color: Groovy.teal,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  const SizedBox(height: 10),
+                  Text(
+                    context.l.t('youAreImposter'),
+                    textAlign: TextAlign.center,
+                    style: tt.displaySmall,
+                  ),
+                  const SizedBox(height: 20),
+                  if (round.showHint)
+                    _Pill(
+                      icon: Icons.lightbulb_outline_rounded,
+                      text: context.l.t('hintLabel', {
+                        'cat': round.category.name,
+                      }),
+                      bg: Groovy.teal,
+                      fg: const Color(0xFF06292B),
+                    )
+                  else
+                    Text(
+                      context.l.t('noHint'),
+                      style: tt.bodyLarge?.copyWith(color: fg),
+                    ),
+                  const SizedBox(height: 20),
+                  Text(
+                    context.l.t('impTip'),
+                    textAlign: TextAlign.center,
+                    style: tt.bodyLarge?.copyWith(
+                      color: Groovy.cream.withValues(alpha: 0.82),
+                      height: 1.4,
+                    ),
+                  ),
+                ],
+              ),
             ),
           ),
-        ),
-      ],
+        ],
+      );
+    }
+
+    return LayoutBuilder(
+      builder: (context, c) {
+        final sun = (c.maxWidth * 0.72).clamp(160.0, 300.0);
+        return Stack(
+          children: [
+            Positioned(
+              left: (c.maxWidth - sun) / 2,
+              bottom: -sun * 0.12,
+              child: StripedSun(size: sun),
+            ),
+            Positioned(
+              left: 0,
+              right: 0,
+              bottom: 0,
+              height: sun * 0.42,
+              child: const HorizonStripes(),
+            ),
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.fromLTRB(24, 24, 24, sun * 0.7),
+                child: Column(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Text(
+                      context.l.t('yourWord'),
+                      style: tt.labelLarge?.copyWith(
+                        letterSpacing: context.ls(1.6),
+                        color: Groovy.yellow,
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 14),
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        round.word,
+                        style: tt.displayLarge?.copyWith(
+                          color: fg,
+                          shadows: const [
+                            Shadow(color: Groovy.pink, offset: Offset(4, 4)),
+                            Shadow(color: Groovy.teal, offset: Offset(8, 8)),
+                          ],
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    _Pill(
+                      icon: Icons.sell_outlined,
+                      text: round.category.name,
+                      bg: Groovy.cream,
+                      fg: Groovy.night,
+                    ),
+                    const SizedBox(height: 22),
+                    Text(
+                      context.l.t('keepSecret'),
+                      textAlign: TextAlign.center,
+                      style: tt.bodyLarge?.copyWith(
+                        color: Groovy.cream.withValues(alpha: 0.85),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        );
+      },
     );
   }
 }
@@ -498,24 +521,4 @@ class _Pill extends StatelessWidget {
       ),
     );
   }
-}
-
-class _Blob extends StatelessWidget {
-  const _Blob({required this.size, required this.color, required this.angle});
-  final double size;
-  final Color color;
-  final double angle;
-
-  @override
-  Widget build(BuildContext context) => Transform.rotate(
-    angle: angle,
-    child: Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(
-        color: color,
-        borderRadius: BorderRadius.circular(size / 3),
-      ),
-    ),
-  );
 }

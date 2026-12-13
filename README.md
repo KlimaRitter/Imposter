@@ -13,11 +13,11 @@ Alle bekommen dasselbe geheime Wort, nur der Imposter nicht. Reihum sagt jede Pe
 - **Diskussion**: Timer mit Pause, zufällige Startperson und Sprechreihenfolge. Der Bildschirm bleibt währenddessen an.
 - **Auflösung & Punkte**: Imposter unentdeckt → +2 · enttarnt, aber Wort erraten → +1 · enttarnt und falsch geraten → +1 für alle anderen. Dazu eine Rangliste mit Zurücksetzen.
 - **Sprachen**: Deutsch, Englisch, Spanisch, Italienisch, Türkisch und Arabisch (von rechts nach links). Standardmäßig gilt die Systemsprache, in den Einstellungen lässt sie sich ändern. Die Sprache gilt für die Oberfläche und die eingebauten Wörter. Eigene Kategorien bleiben, wie sie eingegeben wurden.
-- **Darstellung**: Auto, Hell oder Dunkel. Farben vom Hintergrundbild (Android 12+) oder eine von 5 Akzentfarben. Themed Icon ab Android 13.
+- **Look „Groovy Seventies“**: dunkles Petrol, Regenbogen-Bögen, gestreifte Retro-Sonne, Verlaufs-Buttons von Gelb über Orange bis Pink. Überschriften in Shrikhand, Text in DM Sans, Arabisch in Noto Sans Arabic. Themed Icon ab Android 13.
 
 ## APK herunterladen
 
-Bei jedem Push auf `main` baut GitHub Actions die App und hängt die APK an ein neues Release. Auf dem Handy öffnest du **Releases → neueste Version → `imposter-….apk`**. Du kannst den Bau auch von Hand starten: **Actions → APK bauen → Run workflow**.
+Bei jedem Push auf `main` baut GitHub Actions die App und hängt die APK an ein neues Release. Pushes auf `design/…`-Branches erscheinen als Vorabversion (Pre-release). Auf dem Handy öffnest du **Releases → neueste Version → `imposter-….apk`**. Du kannst den Bau auch von Hand starten: **Actions → APK bauen → Run workflow**.
 
 Die APK ist mit einem Debug-Schlüssel signiert. Jeder Build hat einen anderen. Vor einem Update musst du die alte Version deshalb erst deinstallieren, dabei gehen Spieler und Punkte verloren.
 

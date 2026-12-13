@@ -8,7 +8,13 @@ class SectionCard extends StatelessWidget {
     this.trailing,
     required this.child,
     this.padding = const EdgeInsets.all(16),
+    this.gradient,
+    this.color,
   });
+
+  /// Optionaler Verlauf statt der Kartenfarbe (z. B. Kategorien).
+  final Gradient? gradient;
+  final Color? color;
 
   final String? title;
   final Widget? trailing;
@@ -18,7 +24,14 @@ class SectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tt = Theme.of(context).textTheme;
-    return Card(
+    return Container(
+      decoration: BoxDecoration(
+        color: gradient == null
+            ? (color ?? Theme.of(context).cardTheme.color)
+            : null,
+        gradient: gradient,
+        borderRadius: BorderRadius.circular(28),
+      ),
       child: Padding(
         padding: padding,
         child: Column(
@@ -31,7 +44,12 @@ class SectionCard extends StatelessWidget {
                   height: 32,
                   child: Row(
                     children: [
-                      Expanded(child: Text(title!, style: tt.titleMedium)),
+                      Expanded(
+                        child: Text(
+                          title!,
+                          style: tt.titleMedium?.copyWith(fontSize: 17),
+                        ),
+                      ),
                       ?trailing,
                     ],
                   ),

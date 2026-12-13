@@ -2,7 +2,7 @@ name: APK bauen
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'design/**']
   workflow_dispatch:
 
 permissions:
@@ -49,10 +49,12 @@ jobs:
       - name: Release mit APK veröffentlichen
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: build-${{ github.run_number }}
-          name: Imposter (Build ${{ github.run_number }})
+          tag_name: ${{ github.ref == 'refs/heads/main' && 'build' || 'design' }}-${{ github.run_number }}
+          target_commitish: ${{ github.sha }}
+          prerelease: ${{ github.ref != 'refs/heads/main' }}
+          name: Imposter (${{ github.ref == 'refs/heads/main' && 'Build' || 'Designtest' }} ${{ github.run_number }})
           body: |
             APK zum Installieren auf Android. Auf dem Handy herunterladen,
             öffnen und „Unbekannte Apps installieren“ erlauben.
           files: imposter-${{ github.run_number }}.apk
-          make_latest: true
+          make_latest: ${{ github.ref == 'refs/heads/main' }}

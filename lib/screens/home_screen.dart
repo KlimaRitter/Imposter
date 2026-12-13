@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/groovy.dart';
 import '../widgets/section_card.dart';
 import 'categories_screen.dart';
 import 'pass_screen.dart';
@@ -19,72 +20,94 @@ class HomeScreen extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
 
-    return Scaffold(
-      appBar: AppBar(
-        titleSpacing: 20,
-        title: Row(
-          children: [
-            const _Logo(),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(
-                'Imposter',
-                style: tt.titleLarge,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+    return Stack(
+      children: [
+        const Positioned.fill(child: ColoredBox(color: Groovy.petrol)),
+        const PositionedDirectional(
+          top: -18,
+          end: -18,
+          child: RainbowArcs(size: 220, band: 33),
         ),
-        actions: [
-          IconButton(
-            tooltip: context.l.t('howTo'),
-            icon: const Icon(Icons.help_outline_rounded),
-            onPressed: () => showRulesSheet(context),
-          ),
-          IconButton(
-            tooltip: context.l.t('scores'),
-            icon: Badge(
-              isLabelVisible: s.roundsPlayed > 0,
-              label: Text('${s.roundsPlayed}'),
-              child: const Icon(Icons.leaderboard_outlined),
-            ),
-            onPressed: () => Navigator.of(context)
-                .push(MaterialPageRoute(builder: (_) => const ScoresScreen())),
-          ),
-          IconButton(
-            tooltip: context.l.t('settings'),
-            icon: const Icon(Icons.settings_outlined),
-            onPressed: () => showSettingsSheet(context),
-          ),
-          const SizedBox(width: 4),
-        ],
-      ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+        Scaffold(
+          backgroundColor: Colors.transparent,
+          appBar: AppBar(
+            titleSpacing: 20,
+            title: Row(
               children: [
-                Text(context.l.t('newRound'), style: tt.headlineLarge),
-                const SizedBox(height: 4),
-                Text(
-                  context.l.t('tagline'),
-                  style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+                const _Logo(),
+                const SizedBox(width: 12),
+                Flexible(
+                  child: Text(
+                    'Imposter',
+                    style: tt.headlineMedium?.copyWith(fontSize: 24),
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
               ],
             ),
+            actions: [
+              IconButton(
+                tooltip: context.l.t('howTo'),
+                icon: const Icon(Icons.help_outline_rounded),
+                onPressed: () => showRulesSheet(context),
+              ),
+              IconButton(
+                tooltip: context.l.t('scores'),
+                icon: Badge(
+                  isLabelVisible: s.roundsPlayed > 0,
+                  label: Text('${s.roundsPlayed}'),
+                  child: const Icon(Icons.leaderboard_outlined),
+                ),
+                onPressed: () => Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => const ScoresScreen())),
+              ),
+              IconButton(
+                tooltip: context.l.t('settings'),
+                icon: const Icon(Icons.settings_outlined),
+                onPressed: () => showSettingsSheet(context),
+              ),
+              const SizedBox(width: 4),
+            ],
           ),
-          if (!s.seenIntro) ...[const _IntroCard(), const SizedBox(height: 12)],
-          const _PlayersCard(),
-          const SizedBox(height: 12),
-          const _CategoriesCard(),
-          const SizedBox(height: 12),
-          const _RulesCard(),
-        ],
-      ),
-      bottomNavigationBar: const _StartBar(),
+          body: ListView(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            children: [
+              Padding(
+                padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      context.l.t('newRound'),
+                      style: tt.headlineLarge?.copyWith(
+                        shadows: const [
+                          Shadow(color: Groovy.pink, offset: Offset(3, 3)),
+                        ],
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      context.l.t('tagline'),
+                      style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ],
+                ),
+              ),
+              if (!s.seenIntro) ...[
+                const _IntroCard(),
+                const SizedBox(height: 12),
+              ],
+              const _PlayersCard(),
+              const SizedBox(height: 12),
+              const _CategoriesCard(),
+              const SizedBox(height: 12),
+              const _RulesCard(),
+            ],
+          ),
+          bottomNavigationBar: const _StartBar(),
+        ),
+      ],
     );
   }
 }
@@ -96,13 +119,13 @@ class _Logo extends StatelessWidget {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     return Container(
-      width: 34,
-      height: 34,
-      decoration: BoxDecoration(
-        color: cs.primary,
-        borderRadius: BorderRadius.circular(11),
+      width: 38,
+      height: 38,
+      decoration: const BoxDecoration(
+        color: Groovy.yellow,
+        shape: BoxShape.circle,
       ),
-      child: Icon(Icons.theater_comedy_rounded, size: 20, color: cs.onPrimary),
+      child: Icon(Icons.theater_comedy_rounded, size: 22, color: cs.onPrimary),
     );
   }
 }
@@ -208,8 +231,6 @@ class _PlayersCard extends StatelessWidget {
                 InputChip(
                   label: Text(p),
                   avatar: _Avatar(name: p),
-                  backgroundColor: cs.surfaceContainerLowest,
-                  side: BorderSide(color: cs.outlineVariant),
                   deleteIcon: const Icon(Icons.close_rounded, size: 18),
                   deleteButtonTooltipMessage: context.l.t('removeName', {
                     'name': p,
@@ -219,16 +240,12 @@ class _PlayersCard extends StatelessWidget {
                   tooltip: context.l.t('tapToRename'),
                 ),
               ActionChip(
-                avatar: Icon(Icons.add_rounded, color: cs.onPrimaryContainer),
+                avatar: const Icon(Icons.add_rounded, color: Groovy.cream),
                 label: Text(
                   n == 0 ? context.l.t('addPlayers') : context.l.t('add'),
                 ),
-                labelStyle: tt.labelLarge?.copyWith(
-                  color: cs.onPrimaryContainer,
-                  fontWeight: FontWeight.w600,
-                ),
-                backgroundColor: cs.primaryContainer,
-                side: BorderSide.none,
+                color: const WidgetStatePropertyAll(Colors.transparent),
+                side: BorderSide(color: Groovy.cream.withValues(alpha: 0.6)),
                 onPressed: () => showAddPlayersSheet(context),
               ),
             ],
@@ -454,37 +471,107 @@ class _CategoriesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final cs = Theme.of(context).colorScheme;
 
     return SectionCard(
+      gradient: Groovy.berry,
       title: context.l.t('categories'),
       trailing: TextButton.icon(
         onPressed: () => Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const CategoriesScreen())),
         icon: const Icon(Icons.edit_note_rounded, size: 20),
         label: Text(context.l.t('custom')),
-        style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
+        style: TextButton.styleFrom(
+          visualDensity: VisualDensity.compact,
+          foregroundColor: Groovy.cream,
+        ),
       ),
       child: Wrap(
         spacing: 8,
         runSpacing: 8,
         children: [
           for (final c in s.allCategories)
-            FilterChip(
-              label: Text(
-                c.name,
-                softWrap: false,
-                overflow: TextOverflow.visible,
-              ),
+            _CategoryChip(
+              label: c.name,
               selected: s.selectedCategoryIds.contains(c.id),
-              onSelected: c.words.isEmpty
-                  ? null
-                  : (_) => s.toggleCategory(c.id),
-              avatar: c.custom && !s.selectedCategoryIds.contains(c.id)
-                  ? Icon(Icons.star_rounded, size: 18, color: cs.tertiary)
-                  : null,
+              custom: c.custom,
+              onTap: c.words.isEmpty ? null : () => s.toggleCategory(c.id),
             ),
         ],
+      ),
+    );
+  }
+}
+
+/// Kategorie-Chip auf dem Beeren-Verlauf: ausgewählt cremefarben gefüllt,
+/// sonst nur Kontur.
+class _CategoryChip extends StatelessWidget {
+  const _CategoryChip({
+    required this.label,
+    required this.selected,
+    required this.custom,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool selected;
+  final bool custom;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final ink = selected ? const Color(0xFF5A1F8F) : Colors.white;
+    return Semantics(
+      selected: selected,
+      button: true,
+      child: Material(
+        type: MaterialType.transparency,
+        child: InkWell(
+          onTap: onTap,
+          customBorder: const StadiumBorder(),
+          child: AnimatedContainer(
+            duration: const Duration(milliseconds: 180),
+            curve: Curves.easeOutCubic,
+            height: 38,
+            padding: EdgeInsetsDirectional.fromSTEB(
+              selected || custom ? 10 : 14,
+              0,
+              14,
+              0,
+            ),
+            decoration: ShapeDecoration(
+              color: selected ? Groovy.cream : Colors.transparent,
+              shape: StadiumBorder(
+                side: selected
+                    ? BorderSide.none
+                    : BorderSide(
+                        color: Colors.white.withValues(alpha: 0.65),
+                        width: 1.5,
+                      ),
+              ),
+            ),
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (selected)
+                  Icon(Icons.check_rounded, size: 18, color: ink)
+                else if (custom)
+                  const Icon(
+                    Icons.star_rounded,
+                    size: 18,
+                    color: Groovy.yellow,
+                  ),
+                if (selected || custom) const SizedBox(width: 6),
+                Text(
+                  label,
+                  style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                    color: ink,
+                    fontWeight: selected ? FontWeight.w800 : FontWeight.w700,
+                  ),
+                ),
+              ],
+            ),
+          ),
+        ),
       ),
     );
   }
@@ -496,56 +583,60 @@ class _RulesCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
-    final cs = Theme.of(context).colorScheme;
-    final tt = Theme.of(context).textTheme;
     final canMore =
         s.imposterCount < s.maxImposters &&
         s.players.length >= AppState.minPlayers;
 
-    return SectionCard(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 16),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _Row(
-            title: context.l.t('imposters'),
-            subtitle: context.l.t('perRound'),
-            trailing: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                IconButton.outlined(
-                  tooltip: context.l.t('fewer'),
-                  onPressed: s.imposterCount > 1
-                      ? () => s.setImposterCount(s.imposterCount - 1)
-                      : null,
-                  icon: const Icon(Icons.remove_rounded),
-                ),
-                SizedBox(
-                  width: 36,
-                  child: AnimatedSwitcher(
-                    duration: const Duration(milliseconds: 180),
-                    transitionBuilder: (c, a) =>
-                        ScaleTransition(scale: a, child: c),
-                    child: Text(
-                      '${s.imposterCount}',
-                      key: ValueKey(s.imposterCount),
-                      textAlign: TextAlign.center,
-                      style: tt.titleLarge,
-                    ),
+    return Column(
+      children: [
+        IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: _Tile(
+                  color: Groovy.orange,
+                  label: context.l.t('imposters'),
+                  child: Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _StepButton(
+                        icon: Icons.remove_rounded,
+                        tooltip: context.l.t('fewer'),
+                        onPressed: s.imposterCount > 1
+                            ? () => s.setImposterCount(s.imposterCount - 1)
+                            : null,
+                      ),
+                      AnimatedSwitcher(
+                        duration: const Duration(milliseconds: 180),
+                        transitionBuilder: (c, a) =>
+                            ScaleTransition(scale: a, child: c),
+                        child: Text(
+                          '${s.imposterCount}',
+                          key: ValueKey(s.imposterCount),
+                          style: _tileValue(context),
+                        ),
+                      ),
+                      _StepButton(
+                        icon: Icons.add_rounded,
+                        tooltip: context.l.t('more'),
+                        onPressed: canMore
+                            ? () => s.setImposterCount(s.imposterCount + 1)
+                            : null,
+                      ),
+                    ],
                   ),
                 ),
-                IconButton.filled(
-                  tooltip: context.l.t('more'),
-                  onPressed: canMore
-                      ? () => s.setImposterCount(s.imposterCount + 1)
-                      : null,
-                  icon: const Icon(Icons.add_rounded),
-                ),
-              ],
-            ),
+              ),
+              const SizedBox(width: 12),
+              const Expanded(child: _TimerTile()),
+            ],
           ),
-          Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.6)),
-          _Row(
+        ),
+        const SizedBox(height: 12),
+        SectionCard(
+          padding: const EdgeInsets.fromLTRB(16, 4, 12, 4),
+          child: _Row(
             title: context.l.t('hintFor'),
             subtitle: context.l.t('hintSub'),
             onTap: () => s.setHint(!s.hintEnabled),
@@ -554,41 +645,156 @@ class _RulesCard extends StatelessWidget {
               onChanged: s.setHint,
               thumbIcon: WidgetStateProperty.resolveWith(
                 (st) => st.contains(WidgetState.selected)
-                    ? const Icon(Icons.check_rounded)
+                    ? const Icon(Icons.check_rounded, color: Groovy.teal)
                     : null,
               ),
             ),
           ),
-          Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.6)),
-          const SizedBox(height: 14),
+        ),
+      ],
+    );
+  }
+}
+
+TextStyle? _tileValue(BuildContext context) =>
+    Theme.of(context).textTheme.headlineMedium
+        ?.copyWith(fontSize: 32, color: Groovy.plum);
+
+/// Farbige Kachel mit Beschriftung oben – Imposter-Anzahl und Timer.
+class _Tile extends StatelessWidget {
+  const _Tile({required this.color, required this.label, required this.child});
+
+  final Color color;
+  final String label;
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+      decoration: BoxDecoration(
+        color: color,
+        borderRadius: BorderRadius.circular(28),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
           Text(
-            context.l.t('discussionTime'),
-            style: tt.titleSmall?.copyWith(
-              fontSize: 15,
-              fontWeight: FontWeight.w500,
-            ),
+            label,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(color: Groovy.plum),
           ),
-          const SizedBox(height: 10),
-          SizedBox(
-            width: double.infinity,
-            child: SegmentedButton<int>(
-              showSelectedIcon: false,
-              segments: [
-                for (final sec in AppState.timerOptions)
-                  ButtonSegment(
-                    value: sec,
-                    label: Text(
-                      sec == 0
-                          ? context.l.t('timerOff')
-                          : context.l.t('minutes', {'n': sec ~/ 60}),
+          const SizedBox(height: 8),
+          child,
+        ],
+      ),
+    );
+  }
+}
+
+class _StepButton extends StatelessWidget {
+  const _StepButton({
+    required this.icon,
+    required this.tooltip,
+    required this.onPressed,
+  });
+
+  final IconData icon;
+  final String tooltip;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => IconButton(
+    tooltip: tooltip,
+    onPressed: onPressed,
+    icon: Icon(icon),
+    style: IconButton.styleFrom(
+      backgroundColor: Groovy.plum.withValues(alpha: 0.14),
+      foregroundColor: Groovy.plum,
+      disabledBackgroundColor: Groovy.plum.withValues(alpha: 0.06),
+      disabledForegroundColor: Groovy.plum.withValues(alpha: 0.35),
+      fixedSize: const Size(44, 44),
+    ),
+  );
+}
+
+/// Diskussionszeit: Kachel zeigt den Wert, Antippen öffnet die Auswahl.
+class _TimerTile extends StatelessWidget {
+  const _TimerTile();
+
+  String _label(BuildContext context, int sec) => sec == 0
+      ? context.l.t('timerOff')
+      : context.l.t('minutes', {'n': sec ~/ 60});
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    return Material(
+      color: Groovy.teal,
+      borderRadius: BorderRadius.circular(28),
+      clipBehavior: Clip.antiAlias,
+      child: PopupMenuButton<int>(
+        tooltip: context.l.t('discussionTime'),
+        initialValue: s.timerSeconds,
+        onSelected: s.setTimer,
+        position: PopupMenuPosition.under,
+        color: Groovy.cream,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        itemBuilder: (ctx) => [
+          for (final sec in AppState.timerOptions)
+            PopupMenuItem(
+              value: sec,
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      _label(context, sec),
+                      style: const TextStyle(
+                        color: Groovy.plum,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
                   ),
-              ],
-              selected: {s.timerSeconds},
-              onSelectionChanged: (v) => s.setTimer(v.first),
+                  if (sec == s.timerSeconds)
+                    const Icon(Icons.check_rounded, color: Groovy.grape),
+                ],
+              ),
             ),
-          ),
         ],
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                context.l.t('discussionTime'),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: Theme.of(context).textTheme.titleSmall
+                    ?.copyWith(color: Groovy.plum),
+              ),
+              const SizedBox(height: 8),
+              SizedBox(
+                height: 44,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Text(
+                          _label(context, s.timerSeconds),
+                          style: _tileValue(context),
+                        ),
+                      ),
+                    ),
+                    const Icon(Icons.expand_more_rounded, color: Groovy.plum),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -676,14 +882,10 @@ class _StartBar extends StatelessWidget {
                       ),
                     ),
             ),
-            SizedBox(
-              width: double.infinity,
-              child: FilledButton.icon(
-                style: FilledButton.styleFrom(minimumSize: const Size(64, 60)),
-                onPressed: s.canStart ? () => _start(context) : null,
-                icon: const Icon(Icons.play_arrow_rounded, size: 26),
-                label: Text(context.l.t('startRound')),
-              ),
+            GroovyButton(
+              label: context.l.t('startRound'),
+              icon: Icons.play_arrow_rounded,
+              onPressed: s.canStart ? () => _start(context) : null,
             ),
           ],
         ),

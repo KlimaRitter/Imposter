@@ -1,4 +1,3 @@
-import 'package:dynamic_color/dynamic_color.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -55,40 +54,30 @@ class _ImposterAppState extends State<ImposterApp> with WidgetsBindingObserver {
   Widget build(BuildContext context) {
     return AppScope(
       state: state,
-      child: DynamicColorBuilder(
-        builder: (lightDynamic, darkDynamic) {
-          state.dynamicAvailable = lightDynamic != null;
-          return ListenableBuilder(
-            listenable: state,
-            builder: (context, _) {
-              final useDynamic = state.accentIndex < 0 && lightDynamic != null;
-              final seed =
-                  accentSeeds[state.accentIndex < 0 ? 0 : state.accentIndex].$2;
-              final arabic = state.lang == 'ar';
-              return MaterialApp(
-                title: 'Imposter',
-                debugShowCheckedModeBanner: false,
-                locale: Locale(state.lang),
-                supportedLocales: [
-                  for (final c in supportedLanguages) Locale(c),
-                ],
-                localizationsDelegates: GlobalMaterialLocalizations.delegates,
-                themeMode: state.themeMode,
-                theme: buildTheme(
-                  useDynamic ? lightDynamic.harmonized() : null,
-                  seed,
-                  Brightness.light,
-                  arabic: arabic,
-                ),
-                darkTheme: buildTheme(
-                  useDynamic ? darkDynamic?.harmonized() : null,
-                  seed,
-                  Brightness.dark,
-                  arabic: arabic,
-                ),
-                home: const HomeScreen(),
-              );
-            },
+      child: ListenableBuilder(
+        listenable: state,
+        builder: (context, _) {
+          final arabic = state.lang == 'ar';
+          final theme = buildTheme(arabic: arabic);
+          return AnnotatedRegion<SystemUiOverlayStyle>(
+            value: const SystemUiOverlayStyle(
+              statusBarColor: Colors.transparent,
+              statusBarIconBrightness: Brightness.light,
+              statusBarBrightness: Brightness.dark,
+              systemNavigationBarColor: Colors.transparent,
+              systemNavigationBarIconBrightness: Brightness.light,
+            ),
+            child: MaterialApp(
+              title: 'Imposter',
+              debugShowCheckedModeBanner: false,
+              locale: Locale(state.lang),
+              supportedLocales: [for (final c in supportedLanguages) Locale(c)],
+              localizationsDelegates: GlobalMaterialLocalizations.delegates,
+              theme: theme,
+              darkTheme: theme,
+              themeMode: ThemeMode.dark,
+              home: const HomeScreen(),
+            ),
           );
         },
       ),

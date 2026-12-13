@@ -1,12 +1,12 @@
 {
     "name": "Imposter",
     "short_name": "Imposter",
-    "start_url": ".",
+    "start_url": "./",
     "display": "standalone",
-    "background_color": "#FAF8FF",
-    "theme_color": "#3D5BA9",
-    "description": "A new Flutter project.",
-    "orientation": "portrait-primary",
+    "background_color": "#0C3D40",
+    "theme_color": "#0C3D40",
+    "description": "Wer hat das Wort nicht? Party-Spiel für Freunde.",
+    "orientation": "portrait",
     "prefer_related_applications": false,
     "icons": [
         {

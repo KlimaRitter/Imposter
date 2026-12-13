@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/groovy.dart';
 import '../widgets/section_card.dart';
+import '../widgets/update_ui.dart';
 import 'categories_screen.dart';
 import 'pass_screen.dart';
 import 'scores_screen.dart';
@@ -94,6 +95,7 @@ class HomeScreen extends StatelessWidget {
                   ],
                 ),
               ),
+              const UpdateBanner(),
               if (!s.seenIntro) ...[
                 const _IntroCard(),
                 const SizedBox(height: 12),
@@ -116,18 +118,13 @@ class _Logo extends StatelessWidget {
   const _Logo();
 
   @override
-  Widget build(BuildContext context) {
-    final cs = Theme.of(context).colorScheme;
-    return Container(
-      width: 38,
-      height: 38,
-      decoration: const BoxDecoration(
-        color: Groovy.yellow,
-        shape: BoxShape.circle,
-      ),
-      child: Icon(Icons.theater_comedy_rounded, size: 22, color: cs.onPrimary),
-    );
-  }
+  Widget build(BuildContext context) => Image.asset(
+    'assets/icon/logo.png',
+    width: 40,
+    height: 40,
+    filterQuality: FilterQuality.medium,
+    excludeFromSemantics: true,
+  );
 }
 
 // ---------------------------------------------------------------------------

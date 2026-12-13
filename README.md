@@ -1,56 +1,103 @@
-# Imposter
+<p align="center">
+  <img src="docs/icon.png" width="112" alt="App-Icon: Retro-Sonne mit Augenmaske">
+</p>
 
-Ein Party-Wortspiel für ein Handy, das herumgereicht wird. Gebaut mit Flutter und Material You.
+<h1 align="center">Imposter</h1>
 
-Alle bekommen dasselbe geheime Wort, nur der Imposter nicht. Reihum sagt jede Person ein passendes Wort, dann wird diskutiert und abgestimmt.
+<p align="center">
+  Das Party-Wortspiel für ein Handy, das reihum geht.<br>
+  Alle kennen das geheime Wort – bis auf einen.
+</p>
 
-## Funktionen
+<p align="center">
+  <a href="../../releases/latest"><b>⬇ Neueste APK herunterladen</b></a>
+</p>
 
-- **Spieler**: Spieler hinzufügen, umbenennen (antippen) und entfernen (mit Rückgängig). Die Namen bleiben gespeichert.
-- **Kategorien**: 8 eingebaute Kategorien mit je 100 Wörtern, in jeder Sprache. Dazu eigene Kategorien (ein Wort pro Zeile oder mit Komma getrennt), bearbeiten und löschen mit Rückgängig.
-- **Rolle aufdecken**: Die Karte gedrückt halten, dann ist die Rolle sichtbar. Beim Loslassen verschwindet sie sofort wieder.
-- **Einstellungen pro Runde**: Imposter-Anzahl (höchstens Spieler − 2), Hinweis für den Imposter (zeigt die Kategorie), Diskussionszeit 1, 3 oder 5 Minuten oder aus.
-- **Diskussion**: Timer mit Pause, zufällige Startperson und Sprechreihenfolge. Der Bildschirm bleibt währenddessen an.
-- **Auflösung & Punkte**: Imposter unentdeckt → +2 · enttarnt, aber Wort erraten → +1 · enttarnt und falsch geraten → +1 für alle anderen. Dazu eine Rangliste mit Zurücksetzen.
-- **Sprachen**: Deutsch, Englisch, Spanisch, Italienisch, Türkisch und Arabisch (von rechts nach links). Standardmäßig gilt die Systemsprache, in den Einstellungen lässt sie sich ändern. Die Sprache gilt für die Oberfläche und die eingebauten Wörter. Eigene Kategorien bleiben, wie sie eingegeben wurden.
-- **Look „Groovy Seventies“**: dunkles Petrol, Regenbogen-Bögen, gestreifte Retro-Sonne, Verlaufs-Buttons von Gelb über Orange bis Pink. Überschriften in Shrikhand, Text in DM Sans, Arabisch in Noto Sans Arabic. Themed Icon ab Android 13.
+![Startseite, Wortkarte, Auflösung mit Punktestand und Runde-für-Runde-Tabelle](docs/screens.png)
 
-## APK herunterladen
+## So wird gespielt
 
-Bei jedem Push auf `main` baut GitHub Actions die App und hängt die APK an ein neues Release. Pushes auf `design/…`-Branches erscheinen als Vorabversion (Pre-release). Auf dem Handy öffnest du **Releases → neueste Version → `imposter-….apk`**. Du kannst den Bau auch von Hand starten: **Actions → APK bauen → Run workflow**.
+1. **Spieler eintragen**, Kategorien wählen und festlegen, wie viele Imposter mitspielen.
+2. **Handy weitergeben.** Wer dran ist, hält den Finger auf die Karte und sieht das Wort. Der Imposter sieht nur „Du bist der Imposter“ und, wenn eingeschaltet, die Kategorie als Hinweis.
+3. **Reihum ein Wort sagen**, das zum geheimen Wort passt, ohne es zu verraten. Der Imposter muss bluffen.
+4. **Diskutieren und abstimmen.** Alle zeigen gleichzeitig auf ihren Verdacht.
+5. **Auflösen und Punkte vergeben.** Imposter unentdeckt: +2 für den Imposter. Enttarnt, aber Wort erraten: +1 für den Imposter. Enttarnt und falsch geraten: +1 für alle anderen.
 
-Die APK ist mit einem Debug-Schlüssel signiert. Jeder Build hat einen anderen. Vor einem Update musst du die alte Version deshalb erst deinstallieren, dabei gehen Spieler und Punkte verloren.
+## Was die App kann
 
-## Starten
+| | |
+|---|---|
+| **Spieler** | Hinzufügen, umbenennen, entfernen (mit Rückgängig). Reihenfolge per Ziehen festlegen oder mischen. Alles bleibt gespeichert. |
+| **Wörter** | 8 Kategorien mit je 100 Wörtern in jeder Sprache. Eigene Kategorien, jedes Wort als eigener Chip; Listen mit Kommas werden automatisch aufgeteilt. |
+| **Runde** | 1 bis Spieler − 2 Imposter, Hinweis an/aus, Diskussionszeit 1, 3 oder 5 Minuten oder ohne Timer. Zufällige Startperson, Bildschirm bleibt an. |
+| **Punkte** | Punktestand-Tabelle direkt nach der Auflösung, Rangliste und Runde-für-Runde-Tabelle, in der die Imposter markiert sind. |
+| **Sprachen** | Deutsch, Englisch, Spanisch, Italienisch, Türkisch, Arabisch (von rechts nach links). Standard ist die Systemsprache. |
+| **Updates** | Die App schaut beim Start, ob es eine neue Version gibt, und bietet den Download an. Spieler und Punkte bleiben beim Update erhalten. |
+| **Look** | „Groovy Seventies“: Petrol, Creme und Regenbogenfarben, Retro-Sonne, Verlaufs-Buttons. Shrikhand für Überschriften, DM Sans für alles, was man schnell lesen muss. Themed Icon ab Android 13. |
+
+## Installieren
+
+Auf dem Android-Handy **[Releases → neueste Version](../../releases/latest)** öffnen, `imposter-….apk` laden und öffnen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf: erlauben.
+
+Spätere Updates meldet die App selbst. Ein Tipp auf **Herunterladen**, dann die APK öffnen und **Aktualisieren** wählen.
+
+> **Einmalig neu installieren:** `build-1` und alle `design-…`-Vorabversionen waren mit wechselnden Testschlüsseln signiert. Android nimmt darauf kein Update an. Deinstalliere sie einmal und installiere die neue Version, danach klappen Updates direkt.
+
+## Wie Releases entstehen
+
+GitHub Actions baut bei jedem Push die App (`.github/workflows/apk.yml`): Analyse, Tests, dann die APK.
+
+- **Push auf `main`** → Release `build-<n>`, als „Latest“ markiert. Nur diese Releases meldet die App als Update.
+- **Push auf `design/…`** → Vorabversion `design-<n>` zum Ausprobieren.
+- Von Hand: **Actions → APK bauen → Run workflow**.
+
+`<n>` ist die Nummer des Workflow-Laufs. Sie wird als Build-Nummer in die App eingebaut (`--dart-define=BUILD_NUMBER`), die App vergleicht sie mit dem neuesten Release.
+
+**Signieren.** Updates lassen sich nur installieren, wenn jede APK mit demselben Schlüssel signiert ist. Der Workflow liest ihn aus zwei Repo-Secrets:
+
+| Secret | Inhalt |
+|---|---|
+| `ANDROID_KEYSTORE_BASE64` | Keystore-Datei, base64-kodiert (Alias `imposter`) |
+| `ANDROID_KEYSTORE_PASSWORD` | Passwort für Keystore und Schlüssel |
+
+Fehlen die Secrets, signiert der Build mit einem Testschlüssel und warnt im Log. Den Keystore sicher aufbewahren: Geht er verloren, müssen alle einmal neu installieren.
+
+**Update-Suche.** Die App fragt `api.github.com/repos/KlimaRitter/Imposter/releases/latest` ohne Anmeldung ab. Das funktioniert nur, solange das Repo **öffentlich** ist. Ist es privat, findet die App keine Updates, und auch der Download-Link braucht ein GitHub-Login.
+
+## Entwickeln
 
 ```bash
 flutter pub get
-flutter run              # angeschlossenes Gerät oder Emulator
-flutter build apk        # Android-APK
-flutter build ios        # iOS (auf einem Mac mit Xcode)
-flutter test             # Logik- und Ablauf-Tests
+flutter run                       # Gerät oder Emulator
+flutter test                      # Logik-, Ablauf- und Update-Tests
+dart run flutter_launcher_icons   # App-Icons aus assets/icon/ neu erzeugen
 ```
 
-Getestet mit Flutter 3.50 (Dart 3.14). Ab Flutter 3.47 kommen die Material-Widgets aus dem Paket `material_ui`.
-
-## Aufbau
+Getestet mit Flutter 3.50 (Dart 3.14). Ab Flutter 3.47 kommen die Material-Widgets aus dem Paket `material_ui`. Lokale Builds haben keine Build-Nummer, gelten als „Testversion“ und suchen nicht von selbst nach Updates.
 
 ```
 lib/
-  main.dart                 App, Theme-Umschaltung, dynamische Farben
-  theme.dart                Material-3-Theme
-  state/app_state.dart      Spielzustand, Regeln, Punkte, Speicherung
-  data/words.dart           Lädt die Wortlisten
-  l10n/strings.dart         Alle Texte in 6 Sprachen
-assets/words/
-  categories.json           Kategorienamen je Sprache
-  <kategorie>.tsv           100 Wörter, eine Zeile pro Begriff (de, en, es, it, tr, ar)
-  screens/                  Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Einstellungen
-  widgets/section_card.dart
+  main.dart                  App-Start, Sprache, Update-Suche beim Start
+  theme.dart                 Farben und Schriften (Groovy Seventies)
+  state/app_state.dart       Spielzustand, Regeln, Punkte, Verlauf, Speicherung
+  state/updater.dart         Update-Suche über GitHub-Releases
+  data/words.dart            Lädt die Wortlisten
+  l10n/strings.dart          Alle Texte in 6 Sprachen
+  screens/                   Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Einstellungen
+  widgets/groovy.dart        Farben, Regenbogen-Bögen, Retro-Sonne, Verlaufs-Buttons
+  widgets/score_table.dart   Punktestand- und Runden-Tabelle
+  widgets/update_ui.dart     Update-Hinweis und Abschnitt in den Einstellungen
+assets/
+  words/                     categories.json und je Kategorie eine .tsv (eine Zeile = ein Begriff in allen 6 Sprachen)
+  fonts/                     Shrikhand, DM Sans, Noto Sans Arabic (OFL)
+  icon/                      App-Icon als SVG und PNG-Ebenen
+docs/design/                 Designvorschläge und Entscheidung für „Groovy Seventies“
 ```
 
-## Wörter ergänzen
+### Wörter ergänzen
 
-Jede Zeile einer `.tsv`-Datei ist ein Begriff in allen sechs Sprachen, durch Tabs getrennt. So hat jede Sprache dieselben Begriffe. Ein Test prüft, dass jede Kategorie in jeder Sprache genau 100 eindeutige Wörter hat. Wenn du die Anzahl änderst, passe ihn in `test/app_test.dart` an.
+Jede Zeile einer `.tsv`-Datei ist ein Begriff in allen sechs Sprachen, durch Tabs getrennt, Reihenfolge `de en es it tr ar`. Ein Test prüft, dass jede Kategorie in jeder Sprache genau 100 eindeutige Wörter hat; wer die Anzahl ändert, passt `test/app_test.dart` an. Für eine neue Kategorie eine neue `.tsv` anlegen und in `categories.json` eintragen.
 
-Für eine neue Kategorie legst du eine neue `.tsv`-Datei an und trägst sie in `categories.json` ein.
+## Lizenzen
+
+Schriften: Shrikhand, DM Sans und Noto Sans Arabic unter der SIL Open Font License (Lizenztexte in `assets/fonts/`).

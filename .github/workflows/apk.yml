@@ -34,8 +34,29 @@ jobs:
           flutter analyze
           flutter test
 
+      - name: Signierschlüssel einrichten
+        env:
+          KEYSTORE: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE" ]; then
+            echo "::warning::Kein Signierschlüssel hinterlegt – die APK gibt es nur als Artifact, ohne Release."
+            exit 0
+          fi
+          echo "$KEYSTORE" | base64 -d > android/app/release.jks
+          {
+            echo "storeFile=release.jks"
+            echo "storePassword=$KEYSTORE_PASSWORD"
+            echo "keyAlias=imposter"
+            echo "keyPassword=$KEYSTORE_PASSWORD"
+          } > android/key.properties
+          echo "SIGNED=true" >> "$GITHUB_ENV"
+
       - name: APK bauen
-        run: flutter build apk --release --build-number=${{ github.run_number }}
+        run: >
+          flutter build apk --release
+          --build-number=${{ github.run_number }}
+          --dart-define=BUILD_NUMBER=${{ github.run_number }}
 
       - name: APK umbenennen
         run: cp build/app/outputs/flutter-apk/app-release.apk imposter-${{ github.run_number }}.apk
@@ -46,7 +67,10 @@ jobs:
           name: imposter-apk
           path: imposter-${{ github.run_number }}.apk
 
+      # Nur fest signierte APKs werden veröffentlicht – sonst ließen sie
+      # sich später nicht per Update ersetzen.
       - name: Release mit APK veröffentlichen
+        if: env.SIGNED == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref == 'refs/heads/main' && 'build' || 'design' }}-${{ github.run_number }}
@@ -56,5 +80,7 @@ jobs:
           body: |
             APK zum Installieren auf Android. Auf dem Handy herunterladen,
             öffnen und „Unbekannte Apps installieren“ erlauben.
+            Ist die App schon installiert, auf „Aktualisieren“ tippen –
+            Spieler und Punkte bleiben erhalten.
           files: imposter-${{ github.run_number }}.apk
           make_latest: ${{ github.ref == 'refs/heads/main' }}

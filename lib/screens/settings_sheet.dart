@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
+import '../widgets/update_ui.dart';
 
 Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
@@ -40,7 +41,13 @@ class _SettingsSheet extends StatelessWidget {
               runSpacing: 8,
               children: [
                 ChoiceChip(
-                  avatar: const Icon(Icons.language_rounded, size: 18),
+                  avatar: Icon(
+                    Icons.language_rounded,
+                    size: 18,
+                    color: s.languageOverride == null
+                        ? const Color(0xFF5A1F8F)
+                        : null,
+                  ),
                   label: Text(
                     '${l.t('systemLang')} · ${languageNames[s.systemLanguage]}',
                   ),
@@ -67,6 +74,8 @@ class _SettingsSheet extends StatelessWidget {
               l.t('langInfo'),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
+            const SizedBox(height: 28),
+            const UpdateSection(),
           ],
         ),
       ),

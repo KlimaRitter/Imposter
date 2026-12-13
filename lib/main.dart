@@ -11,6 +11,13 @@ Future<void> main() async {
   SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
   final state = await AppState.create();
   runApp(ImposterApp(state: state));
+  // Leise im Hintergrund nach einer neuen Version schauen.
+  if (!state.updater.isDevBuild) {
+    Future.delayed(
+      const Duration(seconds: 2),
+      () => state.updater.check(silent: true),
+    );
+  }
 }
 
 class ImposterApp extends StatefulWidget {

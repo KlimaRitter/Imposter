@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/words.dart';
 import '../l10n/strings.dart';
+import 'updater.dart';
 
 /// Eine Wortkategorie – eingebaut oder selbst angelegt.
 class Category {
@@ -89,11 +90,25 @@ const accentSeeds = <(String, Color)>[
 ];
 
 class AppState extends ChangeNotifier {
-  AppState(this._prefs, this.bank, {List<Locale>? systemLocales}) {
+  AppState(
+    this._prefs,
+    this.bank, {
+    List<Locale>? systemLocales,
+    Updater? updater,
+  }) : updater = updater ?? Updater() {
     systemLanguage = _matchLanguage(
       systemLocales ?? WidgetsBinding.instance.platformDispatcher.locales,
     );
     _load();
+    this.updater.addListener(notifyListeners);
+  }
+
+  /// Sucht nach neuen Versionen der App (GitHub-Releases).
+  final Updater updater;
+
+  void dismissUpdate() {
+    updater.dismiss();
+    _save();
   }
 
   static Future<AppState> create({List<Locale>? systemLocales}) async {
@@ -438,6 +453,7 @@ class AppState extends ChangeNotifier {
           RoundRecord.fromJson(h as Map<String, dynamic>),
       ];
       seenIntro = j['intro'] as bool? ?? false;
+      updater.dismissedBuild = j['updDismissed'] as int? ?? 0;
       languageOverride = j['lang'] as String?;
       if (!supportedLanguages.contains(languageOverride)) {
         languageOverride = null;
@@ -464,6 +480,7 @@ class AppState extends ChangeNotifier {
         'rounds': roundsPlayed,
         'history': [for (final h in history) h.toJson()],
         'intro': seenIntro,
+        'updDismissed': updater.dismissedBuild,
         'lang': languageOverride,
       }),
     );

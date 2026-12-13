@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 
@@ -7,6 +8,7 @@ Future<void> showSettingsSheet(BuildContext context) {
   return showModalBottomSheet<void>(
     context: context,
     showDragHandle: true,
+    isScrollControlled: true,
     builder: (ctx) => const _SettingsSheet(),
   );
 }
@@ -17,42 +19,82 @@ class _SettingsSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final s = AppScope.of(context);
+    final l = context.l;
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
     final bright = Theme.of(context).brightness;
 
     return SafeArea(
-      child: Padding(
+      child: SingleChildScrollView(
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Darstellung',
+              l.t('settings'),
               style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 20),
-            Text('Modus', style: tt.titleSmall),
+
+            // ---- Sprache ----------------------------------------------------
+            Text(l.t('language'), style: tt.titleSmall),
+            const SizedBox(height: 10),
+            Wrap(
+              spacing: 8,
+              runSpacing: 8,
+              children: [
+                ChoiceChip(
+                  avatar: const Icon(Icons.language_rounded, size: 18),
+                  label: Text(
+                    '${l.t('systemLang')} · ${languageNames[s.systemLanguage]}',
+                  ),
+                  selected: s.languageOverride == null,
+                  showCheckmark: false,
+                  onSelected: (_) => s.setLanguage(null),
+                ),
+                for (final code in supportedLanguages)
+                  ChoiceChip(
+                    label: Text(
+                      languageNames[code]!,
+                      // Name immer in der eigenen Schreibrichtung zeigen.
+                      textDirection: code == 'ar'
+                          ? TextDirection.rtl
+                          : TextDirection.ltr,
+                    ),
+                    selected: s.languageOverride == code,
+                    onSelected: (_) => s.setLanguage(code),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l.t('langInfo'),
+              style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+            ),
+            const SizedBox(height: 24),
+
+            // ---- Modus ------------------------------------------------------
+            Text(l.t('mode'), style: tt.titleSmall),
             const SizedBox(height: 10),
             SizedBox(
               width: double.infinity,
               child: SegmentedButton<ThemeMode>(
-                segments: const [
+                segments: [
                   ButtonSegment(
                     value: ThemeMode.system,
-                    icon: Icon(Icons.brightness_auto_outlined),
-                    label: Text('Auto'),
+                    icon: const Icon(Icons.brightness_auto_outlined),
+                    label: Text(l.t('auto')),
                   ),
                   ButtonSegment(
                     value: ThemeMode.light,
-                    icon: Icon(Icons.light_mode_outlined),
-                    label: Text('Hell'),
+                    icon: const Icon(Icons.light_mode_outlined),
+                    label: Text(l.t('light')),
                   ),
                   ButtonSegment(
                     value: ThemeMode.dark,
-                    icon: Icon(Icons.dark_mode_outlined),
-                    label: Text('Dunkel'),
+                    icon: const Icon(Icons.dark_mode_outlined),
+                    label: Text(l.t('dark')),
                   ),
                 ],
                 showSelectedIcon: false,
@@ -61,7 +103,9 @@ class _SettingsSheet extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 24),
-            Text('Farbe', style: tt.titleSmall),
+
+            // ---- Farbe ------------------------------------------------------
+            Text(l.t('color'), style: tt.titleSmall),
             const SizedBox(height: 12),
             Wrap(
               spacing: 12,
@@ -69,7 +113,7 @@ class _SettingsSheet extends StatelessWidget {
               children: [
                 if (s.dynamicAvailable)
                   _Swatch(
-                    label: 'Hintergrundbild',
+                    label: l.t('wallpaper'),
                     selected: s.accentIndex < 0,
                     onTap: () => s.setAccent(-1),
                     color: cs.primaryContainer,
@@ -88,7 +132,7 @@ class _SettingsSheet extends StatelessWidget {
                         bright,
                       ).colorScheme;
                       return _Swatch(
-                        label: accentSeeds[i].$1,
+                        label: l.t(accentSeeds[i].$1),
                         selected:
                             s.accentIndex == i ||
                             (!s.dynamicAvailable &&
@@ -105,7 +149,7 @@ class _SettingsSheet extends StatelessWidget {
             if (s.dynamicAvailable) ...[
               const SizedBox(height: 16),
               Text(
-                '„Hintergrundbild“ übernimmt die Farben deines Android-Hintergrunds.',
+                l.t('wallpaperInfo'),
                 style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
               ),
             ],
@@ -141,7 +185,7 @@ class _Swatch extends StatelessWidget {
       child: Semantics(
         button: true,
         selected: selected,
-        label: 'Farbe $label',
+        label: context.l.t('colorLabel', {'name': label}),
         child: InkWell(
           onTap: onTap,
           customBorder: const CircleBorder(),

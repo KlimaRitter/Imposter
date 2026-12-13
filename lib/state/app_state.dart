@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/words.dart';
+import '../l10n/strings.dart';
 
 /// Eine Wortkategorie – eingebaut oder selbst angelegt.
 class Category {
@@ -62,23 +63,54 @@ class Round {
 enum Outcome { imposterWon, imposterGuessed, groupWon }
 
 /// Akzentfarben für den eigenen Farbwunsch (Material-You-Seeds).
+/// Der erste Wert ist der Schlüssel für den übersetzten Namen.
 const accentSeeds = <(String, Color)>[
-  ('Blau', Color(0xFF3D5BA9)),
-  ('Petrol', Color(0xFF006A60)),
-  ('Beere', Color(0xFF8B4A62)),
-  ('Violett', Color(0xFF6750A4)),
-  ('Kupfer', Color(0xFF9A4521)),
+  ('accentBlue', Color(0xFF3D5BA9)),
+  ('accentTeal', Color(0xFF006A60)),
+  ('accentBerry', Color(0xFF8B4A62)),
+  ('accentViolet', Color(0xFF6750A4)),
+  ('accentCopper', Color(0xFF9A4521)),
 ];
 
 class AppState extends ChangeNotifier {
-  AppState(this._prefs) {
+  AppState(this._prefs, this.bank, {List<Locale>? systemLocales}) {
+    systemLanguage = _matchLanguage(
+      systemLocales ?? WidgetsBinding.instance.platformDispatcher.locales,
+    );
     _load();
   }
 
-  static Future<AppState> create() async =>
-      AppState(await SharedPreferences.getInstance());
+  static Future<AppState> create({List<Locale>? systemLocales}) async {
+    final prefs = await SharedPreferences.getInstance();
+    final bank = await WordBank.load();
+    return AppState(prefs, bank, systemLocales: systemLocales);
+  }
 
   final SharedPreferences _prefs;
+  final WordBank bank;
+
+  // ---- Sprache --------------------------------------------------------------
+  /// Sprache des Geräts, auf eine unterstützte abgebildet (sonst Englisch).
+  late String systemLanguage;
+
+  /// Vom Nutzer gewählte Sprache; null = Systemsprache.
+  String? languageOverride;
+
+  String get lang => languageOverride ?? systemLanguage;
+
+  static String _matchLanguage(List<Locale> locales) {
+    for (final l in locales) {
+      if (supportedLanguages.contains(l.languageCode)) return l.languageCode;
+    }
+    return 'en';
+  }
+
+  void setLanguage(String? code) {
+    languageOverride = supportedLanguages.contains(code) ? code : null;
+    _recentWords.clear();
+    _save();
+  }
+
   final _rng = Random();
 
   static const minPlayers = 3;
@@ -105,9 +137,10 @@ class AppState extends ChangeNotifier {
   final List<String> _recentWords = [];
   Round? round;
 
+  /// Eingebaute Kategorien in der aktuellen Sprache.
   List<Category> get builtIns => [
-    for (final e in builtInCategories.entries)
-      Category(id: e.key, name: e.value.$1, words: e.value.$2),
+    for (final id in bank.ids)
+      Category(id: id, name: bank.name(id, lang), words: bank.words(id, lang)),
   ];
 
   List<Category> get allCategories => [...builtIns, ...customCategories];
@@ -122,26 +155,24 @@ class AppState extends ChangeNotifier {
   bool get canStart =>
       players.length >= minPlayers && selectedCategories.isNotEmpty;
 
-  /// Warum nicht gestartet werden kann – für einen hilfreichen Hinweis.
+  int get missingPlayers => max(0, minPlayers - players.length);
+
+  /// Warum nicht gestartet werden kann – Textschlüssel für einen Hinweis.
   String? get startBlocker {
-    if (players.length < minPlayers) {
-      final n = minPlayers - players.length;
-      return n == 1
-          ? 'Noch 1 Person hinzufügen'
-          : 'Noch $n Personen hinzufügen';
-    }
-    if (selectedCategories.isEmpty) return 'Mindestens eine Kategorie wählen';
+    if (missingPlayers == 1) return 'blockAddOne';
+    if (missingPlayers > 1) return 'blockAddMany';
+    if (selectedCategories.isEmpty) return 'blockCategory';
     return null;
   }
 
   // ---- Spieler --------------------------------------------------------------
-  /// Gibt eine Fehlermeldung zurück oder null bei Erfolg.
+  /// Gibt einen Fehler-Textschlüssel zurück oder null bei Erfolg.
   String? addPlayer(String raw) {
     final name = raw.trim();
-    if (name.isEmpty) return 'Bitte einen Namen eingeben';
-    if (name.length > 20) return 'Maximal 20 Zeichen';
+    if (name.isEmpty) return 'errEmpty';
+    if (name.length > 20) return 'errTooLong';
     if (players.any((p) => p.toLowerCase() == name.toLowerCase())) {
-      return '$name ist schon dabei';
+      return 'errDuplicate';
     }
     players.add(name);
     _save();
@@ -157,10 +188,10 @@ class AppState extends ChangeNotifier {
   String? renamePlayer(String old, String raw) {
     final name = raw.trim();
     if (name == old) return null;
-    if (name.isEmpty) return 'Bitte einen Namen eingeben';
-    if (name.length > 20) return 'Maximal 20 Zeichen';
+    if (name.isEmpty) return 'errEmpty';
+    if (name.length > 20) return 'errTooLong';
     if (players.any((p) => p.toLowerCase() == name.toLowerCase())) {
-      return '$name ist schon dabei';
+      return 'errDuplicate';
     }
     final i = players.indexOf(old);
     if (i < 0) return null;
@@ -360,6 +391,10 @@ class AppState extends ChangeNotifier {
       scores = (j['scores'] as Map? ?? {}).cast<String, int>();
       roundsPlayed = j['rounds'] as int? ?? 0;
       seenIntro = j['intro'] as bool? ?? false;
+      languageOverride = j['lang'] as String?;
+      if (!supportedLanguages.contains(languageOverride)) {
+        languageOverride = null;
+      }
     } catch (_) {
       // Beschädigte Daten: mit Standardwerten weitermachen.
     }
@@ -381,6 +416,7 @@ class AppState extends ChangeNotifier {
         'scores': scores,
         'rounds': roundsPlayed,
         'intro': seenIntro,
+        'lang': languageOverride,
       }),
     );
   }

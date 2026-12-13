@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'discussion_screen.dart';
@@ -54,18 +55,16 @@ class _PassScreenState extends State<PassScreen> {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.logout_rounded),
-        title: const Text('Runde abbrechen?'),
-        content: const Text(
-          'Die Rollen werden verworfen. Ihr könnt jederzeit eine neue Runde starten.',
-        ),
+        title: Text(context.l.t('abortQ')),
+        content: Text(context.l.t('abortBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Weiterspielen'),
+            child: Text(context.l.t('keepPlaying')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Abbrechen'),
+            child: Text(context.l.t('quit')),
           ),
         ],
       ),
@@ -98,7 +97,7 @@ class _PassScreenState extends State<PassScreen> {
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Runde abbrechen',
+            tooltip: context.l.t('cancelRound'),
             icon: const Icon(Icons.close_rounded),
             onPressed: () async {
               final nav = Navigator.of(context);
@@ -112,7 +111,7 @@ class _PassScreenState extends State<PassScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Spieler ${_index + 1} von $n',
+                  context.l.t('playerXofN', {'i': _index + 1, 'n': n}),
                   style: tt.labelLarge?.copyWith(color: cs.onSurfaceVariant),
                 ),
                 const SizedBox(height: 8),
@@ -139,7 +138,7 @@ class _PassScreenState extends State<PassScreen> {
                 Expanded(
                   child: Semantics(
                     button: true,
-                    label: 'Gedrückt halten, um die Rolle zu sehen',
+                    label: context.l.t('holdLabel'),
                     child: Listener(
                       onPointerDown: (_) => _down(),
                       onPointerUp: (_) => _up(),
@@ -200,8 +199,10 @@ class _PassScreenState extends State<PassScreen> {
                             ),
                             label: Text(
                               isLast
-                                  ? 'Alle bereit – Diskussion starten'
-                                  : 'Weiter an ${r.players[_index + 1]}',
+                                  ? context.l.t('allReady')
+                                  : context.l.t('passTo', {
+                                      'name': r.players[_index + 1],
+                                    }),
                             ),
                           ),
                         )
@@ -210,7 +211,7 @@ class _PassScreenState extends State<PassScreen> {
                           height: 60,
                           child: Center(
                             child: Text(
-                              'Nur $name darf hinsehen',
+                              context.l.t('onlyLook', {'name': name}),
                               style: tt.bodyLarge?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
@@ -258,7 +259,7 @@ class _PassFace extends StatelessWidget {
                   ),
                   alignment: Alignment.center,
                   child: Text(
-                    name.characters.first.toUpperCase(),
+                    context.initial(name),
                     style: TextStyle(
                       fontSize: compact ? 36 : 48,
                       fontWeight: FontWeight.w700,
@@ -269,7 +270,7 @@ class _PassFace extends StatelessWidget {
               ),
               SizedBox(height: compact ? 20 : 32),
               Text(
-                seen ? 'Rolle gesehen?' : 'Gib das Handy an',
+                seen ? context.l.t('seenQ') : context.l.t('giveTo'),
                 style: tt.titleMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                   fontWeight: FontWeight.w400,
@@ -282,7 +283,7 @@ class _PassFace extends StatelessWidget {
                   name,
                   style: tt.displayMedium?.copyWith(
                     fontWeight: FontWeight.w800,
-                    letterSpacing: -1.5,
+                    letterSpacing: context.ls(-1.5),
                     color: cs.onSurface,
                   ),
                 ),
@@ -303,15 +304,13 @@ class _PassFace extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               Text(
-                seen
-                    ? 'Nochmal gedrückt halten zum Nachsehen'
-                    : 'Gedrückt halten zum Aufdecken',
+                seen ? context.l.t('holdAgain') : context.l.t('holdToReveal'),
                 textAlign: TextAlign.center,
                 style: tt.titleMedium,
               ),
               const SizedBox(height: 4),
               Text(
-                'Loslassen versteckt die Rolle wieder',
+                context.l.t('releaseHides'),
                 style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
               ),
               SizedBox(height: compact ? 4 : 12),
@@ -375,16 +374,16 @@ class _RoleFace extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        'PSSST …',
+                        context.l.t('pssst'),
                         style: tt.labelLarge?.copyWith(
-                          letterSpacing: 1.6,
+                          letterSpacing: context.ls(1.6),
                           color: cs.error,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       const SizedBox(height: 8),
                       Text(
-                        'Du bist der Imposter',
+                        context.l.t('youAreImposter'),
                         textAlign: TextAlign.center,
                         style: tt.displaySmall?.copyWith(
                           color: fg,
@@ -395,18 +394,20 @@ class _RoleFace extends StatelessWidget {
                       if (round.showHint)
                         _Pill(
                           icon: Icons.lightbulb_outline_rounded,
-                          text: 'Hinweis: ${round.category.name}',
+                          text: context.l.t('hintLabel', {
+                            'cat': round.category.name,
+                          }),
                           bg: cs.surface,
                           fg: cs.error,
                         )
                       else
                         Text(
-                          'Kein Hinweis, viel Glück!',
+                          context.l.t('noHint'),
                           style: tt.bodyLarge?.copyWith(color: fg),
                         ),
                       const SizedBox(height: 20),
                       Text(
-                        'Hör gut zu, bluffe mit und finde das Wort heraus.',
+                        context.l.t('impTip'),
                         textAlign: TextAlign.center,
                         style: tt.bodyLarge?.copyWith(
                           color: fg.withValues(alpha: 0.85),
@@ -416,9 +417,9 @@ class _RoleFace extends StatelessWidget {
                     ]
                   : [
                       Text(
-                        'DEIN WORT',
+                        context.l.t('yourWord'),
                         style: tt.labelLarge?.copyWith(
-                          letterSpacing: 1.6,
+                          letterSpacing: context.ls(1.6),
                           color: fg.withValues(alpha: 0.85),
                           fontWeight: FontWeight.w700,
                         ),
@@ -431,7 +432,7 @@ class _RoleFace extends StatelessWidget {
                           style: tt.displayLarge?.copyWith(
                             color: fg,
                             fontWeight: FontWeight.w800,
-                            letterSpacing: -2,
+                            letterSpacing: context.ls(-2),
                           ),
                         ),
                       ),
@@ -444,7 +445,7 @@ class _RoleFace extends StatelessWidget {
                       ),
                       const SizedBox(height: 28),
                       Text(
-                        'Merk es dir und sag es nicht laut.',
+                        context.l.t('keepSecret'),
                         textAlign: TextAlign.center,
                         style: tt.bodyLarge?.copyWith(
                           color: fg.withValues(alpha: 0.85),

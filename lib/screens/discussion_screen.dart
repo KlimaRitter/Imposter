@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:wakelock_plus/wakelock_plus.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import 'result_screen.dart';
@@ -78,18 +79,16 @@ class _DiscussionScreenState extends State<DiscussionScreen>
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.logout_rounded),
-        title: const Text('Runde beenden?'),
-        content: const Text(
-          'Die Runde wird ohne Auflösung und ohne Punkte beendet.',
-        ),
+        title: Text(context.l.t('endQ')),
+        content: Text(context.l.t('endBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Weiterspielen'),
+            child: Text(context.l.t('keepPlaying')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Beenden'),
+            child: Text(context.l.t('end')),
           ),
         ],
       ),
@@ -114,12 +113,12 @@ class _DiscussionScreenState extends State<DiscussionScreen>
       child: Scaffold(
         appBar: AppBar(
           leading: IconButton(
-            tooltip: 'Runde beenden',
+            tooltip: context.l.t('endRound'),
             icon: const Icon(Icons.close_rounded),
             onPressed: _close,
           ),
           centerTitle: true,
-          title: const Text('Diskussion'),
+          title: Text(context.l.t('discussion')),
         ),
         body: SafeArea(
           top: false,
@@ -146,7 +145,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                               radius: 14,
                               backgroundColor: cs.surface,
                               child: Text(
-                                starter.characters.first.toUpperCase(),
+                                context.initial(starter),
                                 style: TextStyle(
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
@@ -157,7 +156,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                             const SizedBox(width: 8),
                             Flexible(
                               child: Text(
-                                '$starter beginnt',
+                                context.l.t('starts', {'name': starter}),
                                 overflow: TextOverflow.ellipsis,
                                 style: tt.titleSmall?.copyWith(
                                   color: sfg,
@@ -177,7 +176,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
-                              'Reihenfolge · je ein Wort',
+                              context.l.t('order'),
                               style: tt.titleSmall?.copyWith(
                                 color: cs.onSurfaceVariant,
                               ),
@@ -229,7 +228,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                     Padding(
                       padding: const EdgeInsets.symmetric(horizontal: 8),
                       child: Text(
-                        'Wenn alle dran waren: diskutiert und zeigt dann gleichzeitig auf euren Verdacht.',
+                        context.l.t('discussTip'),
                         textAlign: TextAlign.center,
                         style: tt.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
@@ -250,10 +249,10 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                         height: 60,
                         child: IconButton.filledTonal(
                           tooltip: _done
-                              ? 'Timer neu starten'
+                              ? context.l.t('restartTimer')
                               : (_timer!.isAnimating
-                                    ? 'Pausieren'
-                                    : 'Fortsetzen'),
+                                    ? context.l.t('pause')
+                                    : context.l.t('resume')),
                           style: IconButton.styleFrom(
                             shape: RoundedRectangleBorder(
                               borderRadius: BorderRadius.circular(20),
@@ -279,7 +278,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                         ),
                         onPressed: _reveal,
                         icon: const Icon(Icons.visibility_rounded),
-                        label: const Text('Imposter aufdecken'),
+                        label: Text(context.l.t('revealImposter')),
                       ),
                     ),
                   ],
@@ -310,7 +309,7 @@ class _DiscussionScreenState extends State<DiscussionScreen>
             Icon(Icons.forum_rounded, size: 56, color: cs.onPrimaryContainer),
             const SizedBox(height: 8),
             Text(
-              'Ohne Zeitlimit',
+              context.l.t('noLimit'),
               style: tt.titleMedium?.copyWith(color: cs.onPrimaryContainer),
             ),
           ],
@@ -328,7 +327,9 @@ class _DiscussionScreenState extends State<DiscussionScreen>
         final ringColor = _done || warn ? cs.error : cs.primary;
 
         return Semantics(
-          label: _done ? 'Zeit ist um' : 'Noch $mm Minuten $ss Sekunden',
+          label: _done
+              ? context.l.t('timeUpLabel')
+              : context.l.t('timeLeftLabel', {'m': mm, 's': ss}),
           child: SizedBox(
             width: size,
             height: size,
@@ -350,20 +351,22 @@ class _DiscussionScreenState extends State<DiscussionScreen>
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      _done ? 'Zeit!' : '$mm:$ss',
+                      _done ? context.l.t('timeUp') : '$mm:$ss',
                       style: tt.displayMedium?.copyWith(
                         fontWeight: FontWeight.w700,
-                        letterSpacing: -2,
+                        letterSpacing: context.ls(-2),
                         color: _done ? cs.error : cs.onSurface,
                         fontFeatures: const [FontFeature.tabularFigures()],
                       ),
                     ),
                     Text(
                       _done
-                          ? 'Jetzt abstimmen'
+                          ? context.l.t('voteNow')
                           : (t.isAnimating
-                                ? 'von ${_total ~/ 60}:00'
-                                : 'Pausiert'),
+                                ? context.l.t('ofTotal', {
+                                    't': '${_total ~/ 60}:00',
+                                  })
+                                : context.l.t('paused')),
                       style: tt.bodyMedium?.copyWith(
                         color: cs.onSurfaceVariant,
                       ),

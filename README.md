@@ -7,11 +7,12 @@ Alle bekommen dasselbe geheime Wort, nur der Imposter nicht. Reihum sagt jede Pe
 ## Funktionen
 
 - **Spieler**: Spieler hinzufügen, umbenennen (antippen) und entfernen (mit Rückgängig). Die Namen bleiben gespeichert.
-- **Kategorien**: 8 eingebaute Kategorien mit je 40 Wörtern. Dazu eigene Kategorien (ein Wort pro Zeile oder mit Komma getrennt), bearbeiten und löschen mit Rückgängig.
+- **Kategorien**: 8 eingebaute Kategorien mit je 100 Wörtern, in jeder Sprache. Dazu eigene Kategorien (ein Wort pro Zeile oder mit Komma getrennt), bearbeiten und löschen mit Rückgängig.
 - **Rolle aufdecken**: Die Karte gedrückt halten, dann ist die Rolle sichtbar. Beim Loslassen verschwindet sie sofort wieder.
 - **Einstellungen pro Runde**: Imposter-Anzahl (höchstens Spieler − 2), Hinweis für den Imposter (zeigt die Kategorie), Diskussionszeit 1, 3 oder 5 Minuten oder aus.
 - **Diskussion**: Timer mit Pause, zufällige Startperson und Sprechreihenfolge. Der Bildschirm bleibt währenddessen an.
 - **Auflösung & Punkte**: Imposter unentdeckt → +2 · enttarnt, aber Wort erraten → +1 · enttarnt und falsch geraten → +1 für alle anderen. Dazu eine Rangliste mit Zurücksetzen.
+- **Sprachen**: Deutsch, Englisch, Spanisch, Italienisch, Türkisch und Arabisch (von rechts nach links). Standardmäßig gilt die Systemsprache, in den Einstellungen lässt sie sich ändern. Die Sprache gilt für die Oberfläche und die eingebauten Wörter. Eigene Kategorien bleiben, wie sie eingegeben wurden.
 - **Darstellung**: Auto, Hell oder Dunkel. Farben vom Hintergrundbild (Android 12+) oder eine von 5 Akzentfarben. Themed Icon ab Android 13.
 
 ## Starten
@@ -33,7 +34,17 @@ lib/
   main.dart                 App, Theme-Umschaltung, dynamische Farben
   theme.dart                Material-3-Theme
   state/app_state.dart      Spielzustand, Regeln, Punkte, Speicherung
-  data/words.dart           Eingebaute Wortlisten
-  screens/                  Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Darstellung
+  data/words.dart           Lädt die Wortlisten
+  l10n/strings.dart         Alle Texte in 6 Sprachen
+assets/words/
+  categories.json           Kategorienamen je Sprache
+  <kategorie>.tsv           100 Wörter, eine Zeile pro Begriff (de, en, es, it, tr, ar)
+  screens/                  Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Einstellungen
   widgets/section_card.dart
 ```
+
+## Wörter ergänzen
+
+Jede Zeile einer `.tsv`-Datei ist ein Begriff in allen sechs Sprachen, durch Tabs getrennt. So hat jede Sprache dieselben Begriffe. Ein Test prüft, dass jede Kategorie in jeder Sprache genau 100 eindeutige Wörter hat. Wenn du die Anzahl änderst, passe ihn in `test/app_test.dart` an.
+
+Für eine neue Kategorie legst du eine neue `.tsv`-Datei an und trägst sie in `categories.json` ein.

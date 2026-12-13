@@ -1,0 +1,10 @@
+{
+  "essen":     ["Essen & Trinken", "Food & Drinks", "Comida y bebida", "Cibo e bevande", "Yiyecek ve içecek", "طعام وشراب"],
+  "tiere":     ["Tiere", "Animals", "Animales", "Animali", "Hayvanlar", "حيوانات"],
+  "orte":      ["Orte", "Places", "Lugares", "Luoghi", "Yerler", "أماكن"],
+  "berufe":    ["Berufe", "Jobs", "Profesiones", "Professioni", "Meslekler", "مهن"],
+  "sport":     ["Sport", "Sports", "Deportes", "Sport", "Spor", "رياضة"],
+  "dinge":     ["Gegenstände", "Objects", "Objetos", "Oggetti", "Eşyalar", "أشياء"],
+  "hobbys":    ["Freizeit & Hobbys", "Hobbies", "Aficiones", "Hobby", "Hobiler", "هوايات"],
+  "fahrzeuge": ["Fahrzeuge", "Vehicles", "Vehículos", "Veicoli", "Taşıtlar", "مركبات"]
+}

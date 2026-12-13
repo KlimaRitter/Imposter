@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 
 class CategoriesScreen extends StatelessWidget {
@@ -17,16 +18,16 @@ class CategoriesScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: const Text('Kategorien')),
+      appBar: AppBar(title: Text(context.l.t('categories'))),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context),
         icon: const Icon(Icons.add_rounded),
-        label: const Text('Neue Kategorie'),
+        label: Text(context.l.t('newCategory')),
       ),
       body: ListView(
         padding: const EdgeInsets.only(bottom: 104),
         children: [
-          header('Eigene'),
+          header(context.l.t('custom')),
           if (s.customCategories.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -40,7 +41,7 @@ class CategoriesScreen extends StatelessWidget {
                       const SizedBox(width: 16),
                       Expanded(
                         child: Text(
-                          'Insider, Lieblingsserien, eure Stadt: Leg eigene Wortlisten an, sie bleiben gespeichert.',
+                          context.l.t('customEmpty'),
                           style: tt.bodyMedium?.copyWith(
                             color: cs.onSurfaceVariant,
                             height: 1.4,
@@ -59,7 +60,7 @@ class CategoriesScreen extends StatelessWidget {
               onToggle: () => s.toggleCategory(c.id),
               onTap: () => _openEditor(context, c),
             ),
-          header('Eingebaut'),
+          header(context.l.t('builtIn')),
           for (final c in s.builtIns)
             _CategoryTile(
               category: c,
@@ -102,7 +103,7 @@ class CategoriesScreen extends StatelessWidget {
             ),
             const SizedBox(height: 4),
             Text(
-              '${c.words.length} Wörter',
+              context.l.t('nWords', {'n': c.words.length}),
               style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
             ),
             const SizedBox(height: 16),
@@ -163,15 +164,15 @@ class _CategoryTile extends StatelessWidget {
       ),
       subtitle: Text(
         n == 0
-            ? 'Noch keine Wörter'
-            : '$n Wörter · $preview${n > 4 ? ' …' : ''}',
+            ? context.l.t('noWords')
+            : '${context.l.t('nWords', {'n': n})} · $preview${n > 4 ? ' …' : ''}',
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
       trailing: Checkbox(
         value: selected,
         onChanged: n == 0 ? null : (_) => onToggle(),
-        semanticLabel: '${category.name} im Spiel verwenden',
+        semanticLabel: context.l.t('useCategory', {'name': category.name}),
       ),
       onTap: onTap,
     );
@@ -215,10 +216,8 @@ class _CategoryEditorState extends State<CategoryEditor> {
     final name = _name.text.trim();
     final words = AppState.parseWords(_words.text);
     setState(() {
-      _nameError = name.isEmpty ? 'Gib der Kategorie einen Namen' : null;
-      _wordsError = words.length < 2
-          ? 'Mindestens zwei Wörter, damit es spannend bleibt'
-          : null;
+      _nameError = name.isEmpty ? context.l.t('errCatName') : null;
+      _wordsError = words.length < 2 ? context.l.t('errCatWords') : null;
     });
     if (_nameError != null || _wordsError != null) return;
     AppScope.read(context)
@@ -230,22 +229,21 @@ class _CategoryEditorState extends State<CategoryEditor> {
     final s = AppScope.read(context);
     final messenger = ScaffoldMessenger.of(context);
     final nav = Navigator.of(context);
+    final l = context.l;
     final ok = await showDialog<bool>(
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.delete_outline_rounded),
-        title: Text('„${widget.category!.name}“ löschen?'),
-        content: const Text(
-          'Die Kategorie und alle ihre Wörter werden entfernt.',
-        ),
+        title: Text(context.l.t('deleteQ', {'name': widget.category!.name})),
+        content: Text(context.l.t('deleteBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l.t('cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Löschen'),
+            child: Text(context.l.t('delete')),
           ),
         ],
       ),
@@ -258,9 +256,9 @@ class _CategoryEditorState extends State<CategoryEditor> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
-            content: Text('„${removed.name}“ gelöscht'),
+            content: Text(l.t('deleted', {'name': removed.name})),
             action: SnackBarAction(
-              label: 'Rückgängig',
+              label: l.t('undo'),
               onPressed: s.undoDeleteCategory,
             ),
           ),
@@ -277,15 +275,17 @@ class _CategoryEditorState extends State<CategoryEditor> {
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          tooltip: 'Schließen',
+          tooltip: context.l.t('close'),
           icon: const Icon(Icons.close_rounded),
           onPressed: () => Navigator.pop(context),
         ),
-        title: Text(_editing ? 'Bearbeiten' : 'Neue Kategorie'),
+        title: Text(
+          _editing ? context.l.t('edit') : context.l.t('newCategory'),
+        ),
         actions: [
           if (_editing)
             IconButton(
-              tooltip: 'Löschen',
+              tooltip: context.l.t('delete'),
               icon: const Icon(Icons.delete_outline_rounded),
               onPressed: _delete,
             ),
@@ -294,7 +294,7 @@ class _CategoryEditorState extends State<CategoryEditor> {
             child: FilledButton(
               style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
               onPressed: _save,
-              child: const Text('Speichern'),
+              child: Text(context.l.t('save')),
             ),
           ),
         ],
@@ -308,8 +308,8 @@ class _CategoryEditorState extends State<CategoryEditor> {
             textCapitalization: TextCapitalization.sentences,
             maxLength: 30,
             decoration: InputDecoration(
-              labelText: 'Name',
-              hintText: 'z. B. Unsere WG',
+              labelText: context.l.t('name'),
+              hintText: context.l.t('catNameHint'),
               errorText: _nameError,
             ),
             onChanged: (_) {
@@ -324,9 +324,9 @@ class _CategoryEditorState extends State<CategoryEditor> {
             keyboardType: TextInputType.multiline,
             textCapitalization: TextCapitalization.sentences,
             decoration: InputDecoration(
-              labelText: 'Wörter',
+              labelText: context.l.t('words'),
               alignLabelWithHint: true,
-              hintText: 'Ein Wort pro Zeile\noder mit Komma getrennt',
+              hintText: context.l.t('wordsHint'),
               errorText: _wordsError,
             ),
           ),
@@ -344,8 +344,8 @@ class _CategoryEditorState extends State<CategoryEditor> {
                 Expanded(
                   child: Text(
                     count == 0
-                        ? 'Doppelte Wörter werden automatisch entfernt.'
-                        : '${count == 1 ? '1 Wort' : '$count Wörter'} · doppelte werden entfernt',
+                        ? context.l.t('dupInfo')
+                        : '${count == 1 ? context.l.t('oneWord') : context.l.t('nWords', {'n': count})} · ${context.l.t('dupSuffix')}',
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),

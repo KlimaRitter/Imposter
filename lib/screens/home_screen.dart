@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 import '../widgets/section_card.dart';
@@ -36,12 +37,12 @@ class HomeScreen extends StatelessWidget {
         ),
         actions: [
           IconButton(
-            tooltip: 'So geht’s',
+            tooltip: context.l.t('howTo'),
             icon: const Icon(Icons.help_outline_rounded),
             onPressed: () => showRulesSheet(context),
           ),
           IconButton(
-            tooltip: 'Punkte',
+            tooltip: context.l.t('scores'),
             icon: Badge(
               isLabelVisible: s.roundsPlayed > 0,
               label: Text('${s.roundsPlayed}'),
@@ -51,8 +52,8 @@ class HomeScreen extends StatelessWidget {
                 .push(MaterialPageRoute(builder: (_) => const ScoresScreen())),
           ),
           IconButton(
-            tooltip: 'Darstellung',
-            icon: const Icon(Icons.palette_outlined),
+            tooltip: context.l.t('settings'),
+            icon: const Icon(Icons.settings_outlined),
             onPressed: () => showSettingsSheet(context),
           ),
           const SizedBox(width: 4),
@@ -66,10 +67,10 @@ class HomeScreen extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('Neue Runde', style: tt.headlineLarge),
+                Text(context.l.t('newRound'), style: tt.headlineLarge),
                 const SizedBox(height: 4),
                 Text(
-                  'Wer hat das Wort nicht?',
+                  context.l.t('tagline'),
                   style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                 ),
               ],
@@ -123,16 +124,14 @@ class _IntroCard extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Text(
-              'Willkommen!',
+              context.l.t('welcome'),
               style: tt.titleMedium?.copyWith(color: cs.onTertiaryContainer),
             ),
             const SizedBox(height: 6),
             Padding(
               padding: const EdgeInsets.only(right: 12),
               child: Text(
-                'Alle bekommen dasselbe geheime Wort, nur der Imposter nicht. '
-                'Reihum sagt jede Person ein passendes Wort. Danach diskutiert '
-                'ihr und findet heraus, wer blufft.',
+                context.l.t('welcomeBody'),
                 style: tt.bodyMedium?.copyWith(
                   color: cs.onTertiaryContainer,
                   height: 1.45,
@@ -150,14 +149,14 @@ class _IntroCard extends StatelessWidget {
                     style: TextButton.styleFrom(
                       foregroundColor: cs.onTertiaryContainer,
                     ),
-                    child: const Text('Alle Regeln'),
+                    child: Text(context.l.t('allRules')),
                   ),
                   TextButton(
                     onPressed: () => AppScope.read(context).markIntroSeen(),
                     style: TextButton.styleFrom(
                       foregroundColor: cs.onTertiaryContainer,
                     ),
-                    child: const Text('Verstanden'),
+                    child: Text(context.l.t('gotIt')),
                   ),
                 ],
               ),
@@ -182,9 +181,9 @@ class _PlayersCard extends StatelessWidget {
     final n = s.players.length;
 
     return SectionCard(
-      title: 'Spieler',
+      title: context.l.t('players'),
       trailing: Text(
-        n == 0 ? 'mind. 3' : '$n dabei',
+        n == 0 ? context.l.t('minThree') : context.l.t('nPlaying', {'n': n}),
         style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
       ),
       child: Column(
@@ -194,7 +193,7 @@ class _PlayersCard extends StatelessWidget {
             Padding(
               padding: const EdgeInsets.only(bottom: 12),
               child: Text(
-                'Wer spielt mit? Füge mindestens drei Leute hinzu, die Namen bleiben gespeichert.',
+                context.l.t('playersEmpty'),
                 style: tt.bodyMedium?.copyWith(
                   color: cs.onSurfaceVariant,
                   height: 1.45,
@@ -212,14 +211,18 @@ class _PlayersCard extends StatelessWidget {
                   backgroundColor: cs.surfaceContainerLowest,
                   side: BorderSide(color: cs.outlineVariant),
                   deleteIcon: const Icon(Icons.close_rounded, size: 18),
-                  deleteButtonTooltipMessage: '$p entfernen',
+                  deleteButtonTooltipMessage: context.l.t('removeName', {
+                    'name': p,
+                  }),
                   onDeleted: () => _remove(context, p),
                   onPressed: () => _rename(context, p),
-                  tooltip: 'Antippen zum Umbenennen',
+                  tooltip: context.l.t('tapToRename'),
                 ),
               ActionChip(
                 avatar: Icon(Icons.add_rounded, color: cs.onPrimaryContainer),
-                label: Text(n == 0 ? 'Spieler hinzufügen' : 'Hinzufügen'),
+                label: Text(
+                  n == 0 ? context.l.t('addPlayers') : context.l.t('add'),
+                ),
                 labelStyle: tt.labelLarge?.copyWith(
                   color: cs.onPrimaryContainer,
                   fontWeight: FontWeight.w600,
@@ -243,9 +246,9 @@ class _PlayersCard extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
-          content: Text('$name entfernt'),
+          content: Text(context.l.t('removed', {'name': name})),
           action: SnackBarAction(
-            label: 'Rückgängig',
+            label: context.l.t('undo'),
             onPressed: () {
               s.addPlayer(name);
               final now = s.players.indexOf(name);
@@ -274,24 +277,29 @@ class _PlayersCard extends StatelessWidget {
           }
 
           return AlertDialog(
-            title: const Text('Umbenennen'),
+            title: Text(context.l.t('rename')),
             content: TextField(
               controller: ctrl,
               autofocus: true,
               textCapitalization: TextCapitalization.words,
               maxLength: 20,
-              decoration: InputDecoration(labelText: 'Name', errorText: error),
+              decoration: InputDecoration(
+                labelText: context.l.t('name'),
+                errorText: error == null
+                    ? null
+                    : context.l.t(error!, {'name': ctrl.text.trim()}),
+              ),
               onSubmitted: (_) => submit(),
             ),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(ctx),
-                child: const Text('Abbrechen'),
+                child: Text(context.l.t('cancel')),
               ),
               FilledButton(
                 onPressed: submit,
                 style: FilledButton.styleFrom(minimumSize: const Size(64, 40)),
-                child: const Text('Speichern'),
+                child: Text(context.l.t('save')),
               ),
             ],
           );
@@ -311,7 +319,7 @@ class _Avatar extends StatelessWidget {
     return CircleAvatar(
       backgroundColor: bg,
       child: Text(
-        name.characters.first.toUpperCase(),
+        context.initial(name),
         style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 12),
       ),
     );
@@ -381,14 +389,14 @@ class _AddPlayersSheetState extends State<_AddPlayersSheet> {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
-            'Spieler hinzufügen',
+            context.l.t('addPlayers'),
             style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 4),
           Text(
             missing > 0
-                ? 'Name eingeben und Enter drücken. Noch $missing bis zum Start.'
-                : 'Name eingeben und Enter drücken. Fertig? Einfach schließen.',
+                ? context.l.t('addHintMissing', {'n': missing})
+                : context.l.t('addHintDone'),
             style: tt.bodyMedium?.copyWith(color: cs.onSurfaceVariant),
           ),
           const SizedBox(height: 16),
@@ -400,11 +408,13 @@ class _AddPlayersSheetState extends State<_AddPlayersSheet> {
             textCapitalization: TextCapitalization.words,
             textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              hintText: 'z. B. Lena',
-              errorText: _error,
+              hintText: context.l.t('nameHint'),
+              errorText: _error == null
+                  ? null
+                  : context.l.t(_error!, {'name': _ctrl.text.trim()}),
               prefixIcon: const Icon(Icons.person_add_alt_rounded),
               suffixIcon: IconButton(
-                tooltip: 'Hinzufügen',
+                tooltip: context.l.t('add'),
                 icon: const Icon(Icons.arrow_upward_rounded),
                 onPressed: _submit,
               ),
@@ -447,12 +457,12 @@ class _CategoriesCard extends StatelessWidget {
     final cs = Theme.of(context).colorScheme;
 
     return SectionCard(
-      title: 'Kategorien',
+      title: context.l.t('categories'),
       trailing: TextButton.icon(
         onPressed: () => Navigator.of(context)
             .push(MaterialPageRoute(builder: (_) => const CategoriesScreen())),
         icon: const Icon(Icons.edit_note_rounded, size: 20),
-        label: const Text('Eigene'),
+        label: Text(context.l.t('custom')),
         style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
       ),
       child: Wrap(
@@ -461,7 +471,11 @@ class _CategoriesCard extends StatelessWidget {
         children: [
           for (final c in s.allCategories)
             FilterChip(
-              label: Text(c.name),
+              label: Text(
+                c.name,
+                softWrap: false,
+                overflow: TextOverflow.visible,
+              ),
               selected: s.selectedCategoryIds.contains(c.id),
               onSelected: c.words.isEmpty
                   ? null
@@ -494,13 +508,13 @@ class _RulesCard extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           _Row(
-            title: 'Imposter',
-            subtitle: 'Anzahl pro Runde',
+            title: context.l.t('imposters'),
+            subtitle: context.l.t('perRound'),
             trailing: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 IconButton.outlined(
-                  tooltip: 'Weniger',
+                  tooltip: context.l.t('fewer'),
                   onPressed: s.imposterCount > 1
                       ? () => s.setImposterCount(s.imposterCount - 1)
                       : null,
@@ -521,7 +535,7 @@ class _RulesCard extends StatelessWidget {
                   ),
                 ),
                 IconButton.filled(
-                  tooltip: 'Mehr',
+                  tooltip: context.l.t('more'),
                   onPressed: canMore
                       ? () => s.setImposterCount(s.imposterCount + 1)
                       : null,
@@ -532,8 +546,8 @@ class _RulesCard extends StatelessWidget {
           ),
           Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.6)),
           _Row(
-            title: 'Hinweis für Imposter',
-            subtitle: 'Imposter sehen die Kategorie',
+            title: context.l.t('hintFor'),
+            subtitle: context.l.t('hintSub'),
             onTap: () => s.setHint(!s.hintEnabled),
             trailing: Switch(
               value: s.hintEnabled,
@@ -548,7 +562,7 @@ class _RulesCard extends StatelessWidget {
           Divider(height: 1, color: cs.outlineVariant.withValues(alpha: 0.6)),
           const SizedBox(height: 14),
           Text(
-            'Diskussionszeit',
+            context.l.t('discussionTime'),
             style: tt.titleSmall?.copyWith(
               fontSize: 15,
               fontWeight: FontWeight.w500,
@@ -563,7 +577,11 @@ class _RulesCard extends StatelessWidget {
                 for (final sec in AppState.timerOptions)
                   ButtonSegment(
                     value: sec,
-                    label: Text(sec == 0 ? 'Aus' : '${sec ~/ 60} min'),
+                    label: Text(
+                      sec == 0
+                          ? context.l.t('timerOff')
+                          : context.l.t('minutes', {'n': sec ~/ 60}),
+                    ),
                   ),
               ],
               selected: {s.timerSeconds},
@@ -651,7 +669,7 @@ class _StartBar extends StatelessWidget {
                   : Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: Text(
-                        blocker,
+                        context.l.t(blocker, {'n': s.missingPlayers}),
                         style: tt.bodyMedium?.copyWith(
                           color: cs.onSurfaceVariant,
                         ),
@@ -664,7 +682,7 @@ class _StartBar extends StatelessWidget {
                 style: FilledButton.styleFrom(minimumSize: const Size(64, 60)),
                 onPressed: s.canStart ? () => _start(context) : null,
                 icon: const Icon(Icons.play_arrow_rounded, size: 26),
-                label: const Text('Runde starten'),
+                label: Text(context.l.t('startRound')),
               ),
             ),
           ],
@@ -688,23 +706,9 @@ class _StartBar extends StatelessWidget {
 Future<void> showRulesSheet(BuildContext context) {
   final cs = Theme.of(context).colorScheme;
   final tt = Theme.of(context).textTheme;
+  final l = context.l;
   final steps = [
-    (
-      'Rollen verteilen',
-      'Reicht das Handy herum. Wer dran ist, hält die Karte gedrückt und sieht das geheime Wort. Imposter sehen nur „Du bist der Imposter“, auf Wunsch mit der Kategorie.',
-    ),
-    (
-      'Ein Wort pro Person',
-      'Reihum sagt jede Person ein Wort, das zum Begriff passt. Nicht zu deutlich, sonst errät der Imposter es. Nicht zu vage, sonst wirkt man selbst verdächtig.',
-    ),
-    (
-      'Diskutieren & abstimmen',
-      'Wenn die Zeit um ist, zeigt ihr gleichzeitig auf die Person, die ihr verdächtigt.',
-    ),
-    (
-      'Auflösen',
-      'Wird der Imposter enttarnt, darf er einmal das Wort raten. Liegt er richtig, holt er sich trotzdem einen Punkt.',
-    ),
+    for (var i = 1; i <= 4; i++) (l.t('rule${i}T'), l.t('rule${i}B')),
   ];
   return showModalBottomSheet<void>(
     context: context,
@@ -719,7 +723,7 @@ Future<void> showRulesSheet(BuildContext context) {
         padding: const EdgeInsets.fromLTRB(24, 0, 24, 32),
         children: [
           Text(
-            'So geht’s',
+            context.l.t('howTo'),
             style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
           ),
           const SizedBox(height: 20),
@@ -767,21 +771,11 @@ Future<void> showRulesSheet(BuildContext context) {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text('Punkte', style: tt.titleMedium),
+                  Text(context.l.t('scores'), style: tt.titleMedium),
                   const SizedBox(height: 8),
-                  _pointLine(tt, cs, '+2', 'Imposter bleibt unentdeckt'),
-                  _pointLine(
-                    tt,
-                    cs,
-                    '+1',
-                    'Imposter enttarnt, errät aber das Wort',
-                  ),
-                  _pointLine(
-                    tt,
-                    cs,
-                    '+1',
-                    'für alle anderen, wenn der Imposter enttarnt wird und falsch rät',
-                  ),
+                  _pointLine(tt, cs, '+2', l.t('pts2')),
+                  _pointLine(tt, cs, '+1', l.t('pts1a')),
+                  _pointLine(tt, cs, '+1', l.t('pts1b')),
                 ],
               ),
             ),

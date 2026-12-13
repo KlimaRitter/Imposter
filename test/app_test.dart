@@ -1,27 +1,76 @@
 import 'package:flutter_test/flutter_test.dart';
+
+import 'dart:io';
+
+import 'package:imposter/data/words.dart';
+import 'package:imposter/l10n/strings.dart';
 import 'package:imposter/main.dart';
 import 'package:imposter/state/app_state.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
-Future<AppState> freshState([Map<String, Object> prefs = const {}]) async {
-  SharedPreferences.setMockInitialValues(prefs);
-  return AppState.create();
+Future<AppState> freshState({String system = 'de'}) async {
+  SharedPreferences.setMockInitialValues({});
+  return AppState.create(systemLocales: [Locale(system)]);
 }
 
 void main() {
+  TestWidgetsFlutterBinding.ensureInitialized();
+
+  group('Sprachen & Wörter', () {
+    test('Jeder Text ist in allen 6 Sprachen vorhanden', () {
+      for (final k in L.keys) {
+        final row = L.row(k);
+        expect(row.length, supportedLanguages.length, reason: k);
+        expect(row.every((v) => v.trim().isNotEmpty), isTrue, reason: k);
+        // Platzhalter müssen in jeder Übersetzung gleich sein.
+        final ph = RegExp(r'\{\w+\}');
+        final ref = ph.allMatches(row.first).map((m) => m[0]).toSet();
+        for (final v in row) {
+          expect(ph.allMatches(v).map((m) => m[0]).toSet(), ref, reason: k);
+        }
+      }
+    });
+
+    test('Jede Kategorie hat 100 eindeutige Wörter pro Sprache', () async {
+      final bank = await WordBank.load();
+      expect(bank.ids.length, 8);
+      for (final id in bank.ids) {
+        for (final lang in supportedLanguages) {
+          final w = bank.words(id, lang);
+          expect(w.length, 100, reason: '$id/$lang');
+          expect(w.toSet().length, 100, reason: '$id/$lang');
+          expect(bank.name(id, lang), isNotEmpty);
+        }
+      }
+      expect(File('assets/words/categories.json').existsSync(), isTrue);
+    });
+
+    test('Systemsprache wird erkannt, Auswahl überschreibt sie', () async {
+      final s = await freshState(system: 'tr');
+      expect(s.lang, 'tr');
+      final fr = await freshState(system: 'fr');
+      expect(fr.lang, 'en'); // nicht unterstützt → Englisch
+      s.setLanguage('es');
+      expect(s.lang, 'es');
+      expect(s.builtIns.first.name, 'Comida y bebida');
+      s.setLanguage(null);
+      expect(s.lang, 'tr');
+    });
+  });
+
   group('AppState', () {
     test('Spieler: Validierung, Duplikate, Umbenennen', () async {
       final s = await freshState();
       expect(s.addPlayer('  Lena '), isNull);
       expect(s.players, ['Lena']);
-      expect(s.addPlayer('lena'), contains('schon dabei'));
+      expect(s.addPlayer('lena'), 'errDuplicate');
       expect(s.addPlayer(''), isNotNull);
       expect(s.addPlayer('Max'), isNull);
       expect(s.renamePlayer('Max', 'Maxi'), isNull);
       expect(s.players, ['Lena', 'Maxi']);
       expect(s.canStart, isFalse);
-      expect(s.startBlocker, 'Noch 1 Person hinzufügen');
+      expect(s.startBlocker, 'blockAddOne');
       s.addPlayer('Tom');
       expect(s.canStart, isTrue);
     });
@@ -115,7 +164,9 @@ void main() {
       s.setTimer(60);
       s.setThemeMode(ThemeMode.dark);
       s.saveCustomCategory(name: 'WG', words: ['Sofa', 'Spüle']);
-      final again = await AppState.create();
+      s.setLanguage('it');
+      final again = await AppState.create(systemLocales: [const Locale('de')]);
+      expect(again.lang, 'it');
       expect(again.players, ['Lena']);
       expect(again.timerSeconds, 60);
       expect(again.themeMode, ThemeMode.dark);
@@ -123,81 +174,97 @@ void main() {
     });
   });
 
-  testWidgets('Kompletter Ablauf: Spieler → Rollen → Diskussion → Auflösung', (
-    tester,
-  ) async {
-    final s = await freshState();
-    s.markIntroSeen();
-    s.setTimer(0);
-    tester.view.physicalSize = const Size(1170, 2532);
-    tester.view.devicePixelRatio = 3;
-    addTearDown(tester.view.reset);
-    await tester.pumpWidget(ImposterApp(state: s));
-    await tester.pumpAndSettle();
-
-    expect(find.text('Neue Runde'), findsOneWidget);
-    expect(find.text('Noch 3 Personen hinzufügen'), findsOneWidget);
-
-    // Spieler über das Sheet hinzufügen.
-    await tester.tap(find.text('Spieler hinzufügen'));
-    await tester.pumpAndSettle();
-    for (final n in ['Lena', 'Max', 'Jonas']) {
-      await tester.enterText(find.byType(TextField), n);
-      await tester.testTextInput.receiveAction(TextInputAction.done);
-      await tester.pump();
-    }
-    expect(s.players, ['Lena', 'Max', 'Jonas']);
-    Navigator.of(tester.element(find.byType(TextField))).pop();
-    await tester.pumpAndSettle();
-
-    await tester.tap(find.text('Runde starten'));
-    await tester.pumpAndSettle();
-    final r = s.round!;
-
-    for (var i = 0; i < 3; i++) {
-      expect(find.text('Spieler ${i + 1} von 3'), findsOneWidget);
-      expect(find.text(r.players[i]), findsWidgets);
-
-      // Gedrückt halten zeigt die Rolle …
-      final gesture = await tester.startGesture(
-        tester.getCenter(find.text('Gedrückt halten zum Aufdecken')),
-      );
+  for (final lang in ['de', 'ar']) {
+    testWidgets('Kompletter Ablauf ($lang)', (tester) async {
+      final l = L(lang);
+      final s = (await tester.runAsync(() => freshState(system: lang)))!;
+      s.markIntroSeen();
+      s.setTimer(0);
+      tester.view.physicalSize = const Size(1170, 2532);
+      tester.view.devicePixelRatio = 3;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(ImposterApp(state: s));
       await tester.pumpAndSettle();
-      if (r.isImposter(i)) {
-        expect(find.text('Du bist der Imposter'), findsOneWidget);
-        expect(find.text(r.word), findsNothing);
-      } else {
-        expect(find.text(r.word), findsOneWidget);
+
+      if (lang == 'ar') {
+        expect(
+          Directionality.of(tester.element(find.text(l.t('newRound')))),
+          TextDirection.rtl,
+        );
       }
-      // … loslassen versteckt sie wieder.
-      await gesture.up();
+      expect(find.text(l.t('newRound')), findsOneWidget);
+      expect(find.text(l.t('blockAddMany', {'n': 3})), findsOneWidget);
+
+      // Spieler über das Sheet hinzufügen.
+      await tester.tap(find.text(l.t('addPlayers')));
       await tester.pumpAndSettle();
-      expect(find.text('Du bist der Imposter'), findsNothing);
-      expect(find.text(r.word), findsNothing);
-
-      await tester.tap(find.byType(FilledButton));
+      for (final n in ['Lena', 'Max', 'Jonas']) {
+        await tester.enterText(find.byType(TextField), n);
+        await tester.testTextInput.receiveAction(TextInputAction.done);
+        await tester.pump();
+      }
+      expect(s.players, ['Lena', 'Max', 'Jonas']);
+      Navigator.of(tester.element(find.byType(TextField))).pop();
       await tester.pumpAndSettle();
-    }
 
-    expect(find.text('Diskussion'), findsOneWidget);
-    expect(find.text('${r.players[r.starter]} beginnt'), findsOneWidget);
-    await tester.tap(find.text('Imposter aufdecken'));
-    await tester.pumpAndSettle();
+      await tester.tap(find.text(l.t('startRound')));
+      await tester.pumpAndSettle();
+      final r = s.round!;
+      // Das Wort kommt aus der Liste der aktuellen Sprache.
+      expect(s.bank.words(r.category.id, lang), contains(r.word));
 
-    await tester.tap(find.text('Imposter zeigen'));
-    await tester.pumpAndSettle();
-    expect(find.text(r.imposterNames.single), findsWidgets);
-    expect(find.text(r.word), findsOneWidget);
+      for (var i = 0; i < 3; i++) {
+        expect(
+          find.text(l.t('playerXofN', {'i': i + 1, 'n': 3})),
+          findsOneWidget,
+        );
+        expect(find.text(r.players[i]), findsWidgets);
 
-    await tester.ensureVisible(find.text('Erwischt und falsch geraten'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Erwischt und falsch geraten'));
-    await tester.pumpAndSettle();
-    await tester.tap(find.text('Spieler & Kategorien ändern'));
-    await tester.pumpAndSettle();
+        // Gedrückt halten zeigt die Rolle …
+        final gesture = await tester.startGesture(
+          tester.getCenter(find.text(l.t('holdToReveal'))),
+        );
+        await tester.pumpAndSettle();
+        if (r.isImposter(i)) {
+          expect(find.text(l.t('youAreImposter')), findsOneWidget);
+          expect(find.text(r.word), findsNothing);
+        } else {
+          expect(find.text(r.word), findsOneWidget);
+        }
+        // … loslassen versteckt sie wieder.
+        await gesture.up();
+        await tester.pumpAndSettle();
+        expect(find.text(l.t('youAreImposter')), findsNothing);
+        expect(find.text(r.word), findsNothing);
 
-    expect(s.roundsPlayed, 1);
-    expect(s.scores[r.imposterNames.single] ?? 0, 0);
-    expect(find.text('Neue Runde'), findsOneWidget);
-  });
+        await tester.tap(find.byType(FilledButton));
+        await tester.pumpAndSettle();
+      }
+
+      expect(find.text(l.t('discussion')), findsOneWidget);
+      expect(
+        find.text(l.t('starts', {'name': r.players[r.starter]})),
+        findsOneWidget,
+      );
+      await tester.tap(find.text(l.t('revealImposter')));
+      await tester.pumpAndSettle();
+
+      await tester.tap(find.text(l.t('showImposter')));
+      await tester.pumpAndSettle();
+      expect(find.text(r.imposterNames.single), findsWidgets);
+      expect(find.text(r.word), findsOneWidget);
+
+      await tester.ensureVisible(find.text(l.t('caughtWrong')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.t('caughtWrong')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(l.t('changeSetup')));
+      await tester.pumpAndSettle();
+
+      expect(s.roundsPlayed, 1);
+      expect(s.scores[r.imposterNames.single] ?? 0, 0);
+      expect(find.text(l.t('newRound')), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
 }

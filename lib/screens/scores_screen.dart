@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
 
@@ -17,12 +18,12 @@ class ScoresScreen extends StatelessWidget {
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Punkte'),
+        title: Text(context.l.t('scores')),
         actions: [
           if (!empty)
             TextButton(
               onPressed: () => _reset(context),
-              child: const Text('Zurücksetzen'),
+              child: Text(context.l.t('reset')),
             ),
           const SizedBox(width: 8),
         ],
@@ -49,14 +50,14 @@ class ScoresScreen extends StatelessWidget {
                     ),
                     const SizedBox(height: 24),
                     Text(
-                      'Noch keine Punkte',
+                      context.l.t('noScores'),
                       style: tt.headlineSmall?.copyWith(
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      'Nach jeder Runde wählt ihr bei der Auflösung, wie sie ausgegangen ist. Die Punkte landen dann hier.',
+                      context.l.t('noScoresBody'),
                       textAlign: TextAlign.center,
                       style: tt.bodyLarge?.copyWith(
                         color: cs.onSurfaceVariant,
@@ -74,8 +75,8 @@ class ScoresScreen extends StatelessWidget {
                   padding: const EdgeInsets.fromLTRB(4, 0, 4, 16),
                   child: Text(
                     s.roundsPlayed == 1
-                        ? '1 Runde gespielt'
-                        : '${s.roundsPlayed} Runden gespielt',
+                        ? context.l.t('roundsOne')
+                        : context.l.t('roundsMany', {'n': s.roundsPlayed}),
                     style: tt.bodyLarge?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),
@@ -105,18 +106,16 @@ class ScoresScreen extends StatelessWidget {
       context: context,
       builder: (ctx) => AlertDialog(
         icon: const Icon(Icons.restart_alt_rounded),
-        title: const Text('Punkte zurücksetzen?'),
-        content: const Text(
-          'Alle Punkte und die Rundenzahl werden auf null gesetzt. Spieler bleiben erhalten.',
-        ),
+        title: Text(context.l.t('resetQ')),
+        content: Text(context.l.t('resetBody')),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(ctx, false),
-            child: const Text('Abbrechen'),
+            child: Text(context.l.t('cancel')),
           ),
           TextButton(
             onPressed: () => Navigator.pop(ctx, true),
-            child: const Text('Zurücksetzen'),
+            child: Text(context.l.t('reset')),
           ),
         ],
       ),
@@ -173,7 +172,7 @@ class _ScoreRow extends StatelessWidget {
                         size: 22,
                       )
                     : Text(
-                        name.characters.first.toUpperCase(),
+                        context.initial(name),
                         style: TextStyle(
                           color: fg,
                           fontWeight: FontWeight.w700,

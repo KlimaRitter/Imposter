@@ -2,7 +2,15 @@ import 'package:material_ui/material_ui.dart';
 
 /// Material-3-Theme. Nutzt die dynamischen Systemfarben (Android 12+),
 /// sonst eine Palette aus der gewählten Akzentfarbe.
-ThemeData buildTheme(ColorScheme? dynamicScheme, Color seed, Brightness b) {
+///
+/// [arabic]: Buchstabenabstände auf 0 – gesperrte arabische Schrift bricht
+/// die Verbindungen zwischen den Buchstaben auf.
+ThemeData buildTheme(
+  ColorScheme? dynamicScheme,
+  Color seed,
+  Brightness b, {
+  bool arabic = false,
+}) {
   final scheme = dynamicScheme != null
       ? ColorScheme.fromSeed(seedColor: dynamicScheme.primary, brightness: b)
       : ColorScheme.fromSeed(seedColor: seed, brightness: b);
@@ -10,24 +18,47 @@ ThemeData buildTheme(ColorScheme? dynamicScheme, Color seed, Brightness b) {
   final base = ThemeData(colorScheme: scheme, useMaterial3: true);
   final t = base.textTheme;
 
+  double ls(double v) => arabic ? 0 : v;
+  var text = t.copyWith(
+    displaySmall: t.displaySmall?.copyWith(
+      fontWeight: FontWeight.w800,
+      letterSpacing: ls(-1.2),
+    ),
+    headlineLarge: t.headlineLarge?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: ls(-0.6),
+    ),
+    headlineMedium: t.headlineMedium?.copyWith(
+      fontWeight: FontWeight.w700,
+      letterSpacing: ls(-0.4),
+    ),
+    titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w600),
+    titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
+  );
+  if (arabic) {
+    TextStyle? z(TextStyle? s) => s?.copyWith(letterSpacing: 0);
+    text = text.copyWith(
+      displayLarge: z(text.displayLarge),
+      displayMedium: z(text.displayMedium),
+      displaySmall: z(text.displaySmall),
+      headlineLarge: z(text.headlineLarge),
+      headlineMedium: z(text.headlineMedium),
+      headlineSmall: z(text.headlineSmall),
+      titleLarge: z(text.titleLarge),
+      titleMedium: z(text.titleMedium),
+      titleSmall: z(text.titleSmall),
+      bodyLarge: z(text.bodyLarge),
+      bodyMedium: z(text.bodyMedium),
+      bodySmall: z(text.bodySmall),
+      labelLarge: z(text.labelLarge),
+      labelMedium: z(text.labelMedium),
+      labelSmall: z(text.labelSmall),
+    );
+  }
+
   return base.copyWith(
     scaffoldBackgroundColor: scheme.surface,
-    textTheme: t.copyWith(
-      displaySmall: t.displaySmall?.copyWith(
-        fontWeight: FontWeight.w800,
-        letterSpacing: -1.2,
-      ),
-      headlineLarge: t.headlineLarge?.copyWith(
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.6,
-      ),
-      headlineMedium: t.headlineMedium?.copyWith(
-        fontWeight: FontWeight.w700,
-        letterSpacing: -0.4,
-      ),
-      titleLarge: t.titleLarge?.copyWith(fontWeight: FontWeight.w600),
-      titleMedium: t.titleMedium?.copyWith(fontWeight: FontWeight.w600),
-    ),
+    textTheme: text,
     appBarTheme: AppBarTheme(
       backgroundColor: scheme.surface,
       surfaceTintColor: Colors.transparent,
@@ -62,7 +93,13 @@ ThemeData buildTheme(ColorScheme? dynamicScheme, Color seed, Brightness b) {
     ),
     chipTheme: base.chipTheme.copyWith(
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-      labelStyle: t.labelLarge,
+      // Explizite Größe: Arabische Glyphen sind höher und würden sonst im
+      // Chip abgeschnitten.
+      labelStyle: t.labelLarge?.copyWith(
+        fontSize: 14,
+        height: arabic ? 1.7 : 1.25,
+        letterSpacing: ls(0.1),
+      ),
     ),
     cardTheme: CardThemeData(
       elevation: 0,

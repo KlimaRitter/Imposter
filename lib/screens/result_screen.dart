@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 
+import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import 'pass_screen.dart';
 
@@ -59,7 +60,7 @@ class _ResultScreenState extends State<ResultScreen> {
         appBar: AppBar(
           automaticallyImplyLeading: false,
           centerTitle: true,
-          title: const Text('Auflösung'),
+          title: Text(context.l.t('reveal')),
         ),
         body: SafeArea(
           top: false,
@@ -123,7 +124,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                             CrossAxisAlignment.start,
                                         children: [
                                           Text(
-                                            'Das Wort war',
+                                            context.l.t('wordWas'),
                                             style: tt.bodyMedium?.copyWith(
                                               color: cs.onSurfaceVariant,
                                             ),
@@ -150,7 +151,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                 horizontal: 4,
                               ),
                               child: Text(
-                                'Wie ist es ausgegangen?',
+                                context.l.t('howEnded'),
                                 style: tt.titleMedium,
                               ),
                             ),
@@ -161,8 +162,10 @@ class _ResultScreenState extends State<ResultScreen> {
                               ),
                               child: Text(
                                 multi
-                                    ? 'Wurden die Imposter enttarnt, dürfen sie gemeinsam einmal raten.'
-                                    : 'Wurde ${names.first} enttarnt, darf ${names.first} einmal das Wort raten.',
+                                    ? context.l.t('guessMulti')
+                                    : context.l.t('guessOne', {
+                                        'name': names.first,
+                                      }),
                                 style: tt.bodyMedium?.copyWith(
                                   color: cs.onSurfaceVariant,
                                 ),
@@ -173,10 +176,15 @@ class _ResultScreenState extends State<ResultScreen> {
                               selected: _outcome == Outcome.imposterWon,
                               icon: Icons.theater_comedy_rounded,
                               title: multi
-                                  ? 'Imposter nicht erwischt'
-                                  : '${names.first} nicht erwischt',
-                              points:
-                                  '+2 für ${multi ? 'die Imposter' : names.first}',
+                                  ? context.l.t('notCaughtMulti')
+                                  : context.l.t('notCaughtOne', {
+                                      'name': names.first,
+                                    }),
+                              points: context.l.t('plus2For', {
+                                'who': multi
+                                    ? context.l.t('theImposters')
+                                    : names.first,
+                              }),
                               onTap: () => setState(
                                 () => _outcome = Outcome.imposterWon,
                               ),
@@ -184,9 +192,12 @@ class _ResultScreenState extends State<ResultScreen> {
                             _OutcomeTile(
                               selected: _outcome == Outcome.imposterGuessed,
                               icon: Icons.lightbulb_outline_rounded,
-                              title: 'Erwischt, aber Wort erraten',
-                              points:
-                                  '+1 für ${multi ? 'die Imposter' : names.first}',
+                              title: context.l.t('caughtGuessed'),
+                              points: context.l.t('plus1For', {
+                                'who': multi
+                                    ? context.l.t('theImposters')
+                                    : names.first,
+                              }),
                               onTap: () => setState(
                                 () => _outcome = Outcome.imposterGuessed,
                               ),
@@ -194,8 +205,8 @@ class _ResultScreenState extends State<ResultScreen> {
                             _OutcomeTile(
                               selected: _outcome == Outcome.groupWon,
                               icon: Icons.groups_rounded,
-                              title: 'Erwischt und falsch geraten',
-                              points: '+1 für alle anderen',
+                              title: context.l.t('caughtWrong'),
+                              points: context.l.t('plus1Others'),
                               onTap: () =>
                                   setState(() => _outcome = Outcome.groupWon),
                             ),
@@ -226,8 +237,8 @@ class _ResultScreenState extends State<ResultScreen> {
                                 icon: const Icon(Icons.replay_rounded),
                                 label: Text(
                                   _outcome == null
-                                      ? 'Nächste Runde (ohne Punkte)'
-                                      : 'Nächste Runde',
+                                      ? context.l.t('nextRoundNoPts')
+                                      : context.l.t('nextRound'),
                                 ),
                               ),
                             ),
@@ -236,9 +247,7 @@ class _ResultScreenState extends State<ResultScreen> {
                               width: double.infinity,
                               child: OutlinedButton(
                                 onPressed: _home,
-                                child: const Text(
-                                  'Spieler & Kategorien ändern',
-                                ),
+                                child: Text(context.l.t('changeSetup')),
                               ),
                             ),
                           ],
@@ -271,13 +280,13 @@ class _HiddenCard extends StatelessWidget {
             Icon(Icons.how_to_vote_rounded, size: 56, color: cs.primary),
             const SizedBox(height: 16),
             Text(
-              'Habt ihr abgestimmt?',
+              context.l.t('votedQ'),
               textAlign: TextAlign.center,
               style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
             ),
             const SizedBox(height: 8),
             Text(
-              'Zeigt alle gleichzeitig auf die Person, die ihr verdächtigt. Dann aufdecken.',
+              context.l.t('votedBody'),
               textAlign: TextAlign.center,
               style: tt.bodyLarge?.copyWith(
                 color: cs.onSurfaceVariant,
@@ -288,7 +297,9 @@ class _HiddenCard extends StatelessWidget {
             FilledButton.icon(
               onPressed: onReveal,
               icon: const Icon(Icons.visibility_rounded),
-              label: Text(multi ? 'Imposter zeigen' : 'Imposter zeigen'),
+              label: Text(
+                context.l.t(multi ? 'showImposters' : 'showImposter'),
+              ),
             ),
           ],
         ),
@@ -313,9 +324,9 @@ class _ImposterCard extends StatelessWidget {
         child: Column(
           children: [
             Text(
-              multi ? 'DIE IMPOSTER WAREN' : 'DER IMPOSTER WAR',
+              multi ? context.l.t('impostersWere') : context.l.t('imposterWas'),
               style: tt.labelLarge?.copyWith(
-                letterSpacing: 1.6,
+                letterSpacing: context.ls(1.6),
                 color: cs.error,
                 fontWeight: FontWeight.w700,
               ),
@@ -343,7 +354,7 @@ class _ImposterCard extends StatelessWidget {
                           ),
                           alignment: Alignment.center,
                           child: Text(
-                            n.characters.first.toUpperCase(),
+                            context.initial(n),
                             style: TextStyle(
                               fontSize: multi ? 32 : 42,
                               fontWeight: FontWeight.w700,

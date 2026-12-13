@@ -451,8 +451,7 @@ class _RoleFace extends StatelessWidget {
                         style: tt.displayLarge?.copyWith(
                           color: fg,
                           shadows: const [
-                            Shadow(color: Groovy.pink, offset: Offset(4, 4)),
-                            Shadow(color: Groovy.teal, offset: Offset(8, 8)),
+                            Shadow(color: Groovy.pink, offset: Offset(3, 3)),
                           ],
                         ),
                       ),

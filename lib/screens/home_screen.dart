@@ -248,6 +248,17 @@ class _PlayersCard extends StatelessWidget {
                 side: BorderSide(color: Groovy.cream.withValues(alpha: 0.6)),
                 onPressed: () => showAddPlayersSheet(context),
               ),
+              if (n >= 2)
+                ActionChip(
+                  avatar: const Icon(
+                    Icons.swap_vert_rounded,
+                    color: Groovy.cream,
+                  ),
+                  label: Text(context.l.t('playerOrder')),
+                  color: const WidgetStatePropertyAll(Colors.transparent),
+                  side: BorderSide(color: Groovy.cream.withValues(alpha: 0.6)),
+                  onPressed: () => showOrderSheet(context),
+                ),
             ],
           ),
         ],
@@ -338,6 +349,157 @@ class _Avatar extends StatelessWidget {
       child: Text(
         context.initial(name),
         style: TextStyle(color: fg, fontWeight: FontWeight.w700, fontSize: 12),
+      ),
+    );
+  }
+}
+
+/// Sheet zum Festlegen der Reihenfolge, in der das Handy wandert.
+Future<void> showOrderSheet(BuildContext context) {
+  return showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    showDragHandle: true,
+    builder: (ctx) => const _OrderSheet(),
+  );
+}
+
+class _OrderSheet extends StatelessWidget {
+  const _OrderSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    final s = AppScope.of(context);
+    final tt = Theme.of(context).textTheme;
+    final maxH = MediaQuery.sizeOf(context).height * 0.85;
+
+    return ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: maxH),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      context.l.t('orderTitle'),
+                      style: tt.headlineSmall,
+                    ),
+                  ),
+                  TextButton.icon(
+                    onPressed: () {
+                      HapticFeedback.selectionClick();
+                      s.shufflePlayers();
+                    },
+                    icon: const Icon(Icons.shuffle_rounded, size: 20),
+                    label: Text(context.l.t('shuffle')),
+                  ),
+                ],
+              ),
+            ),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(8, 4, 8, 16),
+              child: Text(
+                context.l.t('orderHint'),
+                style: tt.bodyMedium?.copyWith(
+                  color: Groovy.creamMuted,
+                  height: 1.4,
+                ),
+              ),
+            ),
+            Flexible(
+              child: ReorderableListView.builder(
+                shrinkWrap: true,
+                buildDefaultDragHandles: false,
+                itemCount: s.players.length,
+                onReorderItem: (a, b) {
+                  HapticFeedback.selectionClick();
+                  s.reorderPlayer(a, b > a ? b + 1 : b);
+                },
+                proxyDecorator: (child, _, anim) => AnimatedBuilder(
+                  animation: anim,
+                  builder: (_, c) => Transform.scale(
+                    scale: 1 + 0.03 * Curves.easeOut.transform(anim.value),
+                    child: c,
+                  ),
+                  child: Material(
+                    color: Colors.transparent,
+                    elevation: 8,
+                    shadowColor: Colors.black54,
+                    borderRadius: BorderRadius.circular(20),
+                    child: child,
+                  ),
+                ),
+                itemBuilder: (context, i) {
+                  final p = s.players[i];
+                  return Padding(
+                    key: ValueKey(p),
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Container(
+                      height: 60,
+                      decoration: BoxDecoration(
+                        color: Groovy.petrolHigh,
+                        borderRadius: BorderRadius.circular(20),
+                      ),
+                      padding: const EdgeInsetsDirectional.only(start: 16),
+                      child: Row(
+                        children: [
+                          SizedBox(
+                            width: 28,
+                            child: Text(
+                              '${i + 1}',
+                              style: tt.titleMedium?.copyWith(
+                                color: Groovy.yellow,
+                                fontFeatures: const [
+                                  FontFeature.tabularFigures(),
+                                ],
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: 34,
+                            height: 34,
+                            child: _Avatar(name: p),
+                          ),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Text(
+                              p,
+                              overflow: TextOverflow.ellipsis,
+                              style: tt.titleMedium,
+                            ),
+                          ),
+                          ReorderableDragStartListener(
+                            index: i,
+                            child: const SizedBox(
+                              width: 56,
+                              height: 60,
+                              child: Icon(
+                                Icons.drag_handle_rounded,
+                                color: Groovy.creamMuted,
+                              ),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+            const SizedBox(height: 8),
+            GroovyButton(
+              onPressed: () => Navigator.pop(context),
+              icon: Icons.check_rounded,
+              label: context.l.t('done'),
+            ),
+          ],
+        ),
       ),
     );
   }

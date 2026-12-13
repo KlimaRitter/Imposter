@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
@@ -191,30 +192,60 @@ class CategoryEditor extends StatefulWidget {
 
 class _CategoryEditorState extends State<CategoryEditor> {
   late final _name = TextEditingController(text: widget.category?.name ?? '');
-  late final _words = TextEditingController(
-    text: widget.category?.words.join('\n') ?? '',
-  );
+  late final List<String> _list = List.of(widget.category?.words ?? []);
+  final _input = TextEditingController();
+  final _inputFocus = FocusNode();
   String? _nameError;
   String? _wordsError;
 
   bool get _editing => widget.category != null;
 
   @override
-  void initState() {
-    super.initState();
-    _words.addListener(() => setState(() => _wordsError = null));
-  }
-
-  @override
   void dispose() {
     _name.dispose();
-    _words.dispose();
+    _input.dispose();
+    _inputFocus.dispose();
     super.dispose();
   }
 
+  /// Übernimmt das Eingabefeld: ein Wort oder eine Liste (Komma/Zeile).
+  /// Gibt false zurück, wenn nichts Neues dazukam.
+  bool _addFromInput() {
+    final parsed = AppState.parseWords(_input.text);
+    if (parsed.isEmpty) return false;
+    final known = {for (final w in _list) w.toLowerCase()};
+    final fresh = [
+      for (final w in parsed)
+        if (!known.contains(w.toLowerCase())) w,
+    ];
+    setState(() {
+      if (fresh.isEmpty) {
+        _wordsError = context.l.t('errWordDup', {'w': parsed.first});
+      } else {
+        _list.addAll(fresh);
+        _wordsError = null;
+        _input.clear();
+      }
+    });
+    if (fresh.isNotEmpty) HapticFeedback.selectionClick();
+    return fresh.isNotEmpty;
+  }
+
+  void _submitInput() {
+    _addFromInput();
+    _inputFocus.requestFocus();
+  }
+
+  void _removeWord(String w) {
+    HapticFeedback.selectionClick();
+    setState(() => _list.remove(w));
+  }
+
   void _save() {
+    // Was noch im Eingabefeld steht, zählt mit.
+    if (_input.text.trim().isNotEmpty) _addFromInput();
     final name = _name.text.trim();
-    final words = AppState.parseWords(_words.text);
+    final words = List.of(_list);
     setState(() {
       _nameError = name.isEmpty ? context.l.t('errCatName') : null;
       _wordsError = words.length < 2 ? context.l.t('errCatWords') : null;
@@ -270,7 +301,7 @@ class _CategoryEditorState extends State<CategoryEditor> {
   Widget build(BuildContext context) {
     final cs = Theme.of(context).colorScheme;
     final tt = Theme.of(context).textTheme;
-    final count = AppState.parseWords(_words.text).length;
+    final count = _list.length;
 
     return Scaffold(
       appBar: AppBar(
@@ -318,39 +349,120 @@ class _CategoryEditorState extends State<CategoryEditor> {
           ),
           const SizedBox(height: 8),
           TextField(
-            controller: _words,
-            minLines: 8,
-            maxLines: null,
-            keyboardType: TextInputType.multiline,
+            controller: _input,
+            focusNode: _inputFocus,
             textCapitalization: TextCapitalization.sentences,
+            textInputAction: TextInputAction.done,
             decoration: InputDecoration(
-              labelText: context.l.t('words'),
-              alignLabelWithHint: true,
-              hintText: context.l.t('wordsHint'),
+              labelText: context.l.t('addWord'),
+              hintText: context.l.t('wordInputHint'),
               errorText: _wordsError,
+              suffixIcon: IconButton(
+                tooltip: context.l.t('add'),
+                icon: const Icon(Icons.add_rounded),
+                onPressed: _submitInput,
+              ),
             ),
+            onChanged: (v) {
+              if (_wordsError != null) setState(() => _wordsError = null);
+              // Komma oder Zeilenumbruch beim Tippen schließt ein Wort ab.
+              if (v.contains(RegExp(r'[,;\n]'))) _addFromInput();
+            },
+            onSubmitted: (_) => _submitInput(),
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 14),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 4),
             child: Row(
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 16,
-                  color: cs.onSurfaceVariant,
+                Text(
+                  count == 0
+                      ? context.l.t('words')
+                      : count == 1
+                      ? context.l.t('oneWord')
+                      : context.l.t('nWords', {'n': count}),
+                  style: tt.titleSmall?.copyWith(color: cs.onSurface),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    count == 0
-                        ? context.l.t('dupInfo')
-                        : '${count == 1 ? context.l.t('oneWord') : context.l.t('nWords', {'n': count})} · ${context.l.t('dupSuffix')}',
+                    '· ${context.l.t('dupSuffix')}',
+                    overflow: TextOverflow.ellipsis,
                     style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
                   ),
                 ),
               ],
             ),
+          ),
+          const SizedBox(height: 10),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: _list.isEmpty
+                ? Container(
+                    width: double.infinity,
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 20,
+                      vertical: 28,
+                    ),
+                    decoration: BoxDecoration(
+                      borderRadius: BorderRadius.circular(20),
+                      border: Border.all(
+                        color: cs.onSurfaceVariant.withValues(alpha: 0.35),
+                        width: 1.5,
+                      ),
+                    ),
+                    child: Column(
+                      children: [
+                        Icon(
+                          Icons.label_outline_rounded,
+                          color: cs.onSurfaceVariant,
+                        ),
+                        const SizedBox(height: 8),
+                        Text(
+                          context.l.t('wordsEmpty'),
+                          textAlign: TextAlign.center,
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  )
+                : Align(
+                    alignment: AlignmentDirectional.topStart,
+                    child: Wrap(
+                      spacing: 8,
+                      runSpacing: 8,
+                      children: [
+                        for (final w in _list)
+                          InputChip(
+                            key: ValueKey(w),
+                            label: Text(w),
+                            labelStyle: tt.labelLarge?.copyWith(
+                              color: cs.onSecondaryContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
+                            backgroundColor: cs.secondaryContainer,
+                            color: WidgetStatePropertyAll(
+                              cs.secondaryContainer,
+                            ),
+                            side: BorderSide.none,
+                            deleteIcon: Icon(
+                              Icons.close_rounded,
+                              size: 18,
+                              color: cs.onSecondaryContainer,
+                            ),
+                            deleteButtonTooltipMessage: context.l.t(
+                              'removeWord',
+                              {'w': w},
+                            ),
+                            onDeleted: () => _removeWord(w),
+                          ),
+                      ],
+                    ),
+                  ),
           ),
         ],
       ),

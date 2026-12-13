@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/strings.dart';
 import '../widgets/groovy.dart';
+import '../widgets/score_table.dart';
 import '../state/app_state.dart';
 import 'pass_screen.dart';
 
@@ -42,6 +43,20 @@ class _ResultScreenState extends State<ResultScreen> {
   void _home() {
     _commit();
     Navigator.of(context).pop();
+  }
+
+  List<StandingRow> _standings(Round r) {
+    final s = AppScope.read(context);
+    final pts = _outcome == null ? null : AppState.pointsFor(r, _outcome!);
+    return [
+      for (var i = 0; i < r.players.length; i++)
+        StandingRow(
+          name: r.players[i],
+          imposter: r.isImposter(i),
+          delta: pts?[r.players[i]],
+          total: (s.scores[r.players[i]] ?? 0) + (pts?[r.players[i]] ?? 0),
+        ),
+    ];
   }
 
   @override
@@ -132,7 +147,9 @@ class _ResultScreenState extends State<ResultScreen> {
                                           ),
                                           Text(
                                             r.word,
-                                            style: tt.headlineMedium,
+                                            style: tt.displaySmall?.copyWith(
+                                              fontSize: 32,
+                                            ),
                                           ),
                                         ],
                                       ),
@@ -211,6 +228,28 @@ class _ResultScreenState extends State<ResultScreen> {
                               onTap: () =>
                                   setState(() => _outcome = Outcome.groupWon),
                             ),
+                            const SizedBox(height: 24),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                context.l.t('standings'),
+                                style: tt.titleMedium,
+                              ),
+                            ),
+                            if (_outcome == null)
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
+                                child: Text(
+                                  context.l.t('pickOutcome'),
+                                  style: tt.bodyMedium?.copyWith(
+                                    color: cs.onSurfaceVariant,
+                                  ),
+                                ),
+                              ),
+                            const SizedBox(height: 12),
+                            StandingsTable(rows: _standings(r)),
                           ],
                         ),
                       ),
@@ -430,13 +469,20 @@ class _OutcomeTile extends StatelessWidget {
                         Text(
                           title,
                           style: tt.bodyLarge?.copyWith(
-                            fontWeight: FontWeight.w600,
+                            fontWeight: FontWeight.w700,
+                            color: selected
+                                ? cs.onSecondaryContainer
+                                : cs.onSurface,
                           ),
                         ),
                         Text(
                           points,
                           style: tt.bodyMedium?.copyWith(
-                            color: cs.onSurfaceVariant,
+                            color: selected
+                                ? cs.onSecondaryContainer.withValues(
+                                    alpha: 0.75,
+                                  )
+                                : cs.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -451,7 +497,7 @@ class _OutcomeTile extends StatelessWidget {
                       duration: const Duration(milliseconds: 150),
                       child: Icon(
                         Icons.check_circle_rounded,
-                        color: cs.secondary,
+                        color: selected ? Groovy.grape : cs.secondary,
                       ),
                     ),
                   ),

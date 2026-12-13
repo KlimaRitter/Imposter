@@ -214,7 +214,7 @@ class _GroovyButtonState extends State<GroovyButton> {
     final enabled = widget.onPressed != null;
     final fg = enabled
         ? widget.foreground
-        : Groovy.cream.withValues(alpha: 0.45);
+        : Groovy.cream.withValues(alpha: 0.6);
     final icon = widget.icon == null
         ? null
         : Icon(widget.icon, size: 24, color: fg);
@@ -241,7 +241,7 @@ class _GroovyButtonState extends State<GroovyButton> {
             borderRadius: BorderRadius.circular(30),
             gradient: enabled && widget.solid == null ? widget.gradient : null,
             color: !enabled
-                ? Groovy.cream.withValues(alpha: 0.1)
+                ? Groovy.cream.withValues(alpha: 0.12)
                 : widget.solid,
             border: widget.outline == null
                 ? null

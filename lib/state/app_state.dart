@@ -62,6 +62,22 @@ class Round {
 
 enum Outcome { imposterWon, imposterGuessed, groupWon }
 
+/// Eine gewertete Runde für die Tabelle: wer mitspielte, wer Imposter war,
+/// wer wie viele Punkte bekam.
+class RoundRecord {
+  RoundRecord({required this.imposters, required this.points});
+
+  final Set<String> imposters;
+  final Map<String, int> points;
+
+  Map<String, dynamic> toJson() => {'i': imposters.toList(), 'p': points};
+
+  static RoundRecord fromJson(Map<String, dynamic> j) => RoundRecord(
+    imposters: (j['i'] as List).cast<String>().toSet(),
+    points: (j['p'] as Map).cast<String, int>(),
+  );
+}
+
 /// Akzentfarben für den eigenen Farbwunsch (Material-You-Seeds).
 /// Der erste Wert ist der Schlüssel für den übersetzten Namen.
 const accentSeeds = <(String, Color)>[
@@ -129,6 +145,10 @@ class AppState extends ChangeNotifier {
   int accentIndex = -1;
   Map<String, int> scores = {};
   int roundsPlayed = 0;
+
+  /// Gewertete Runden, älteste zuerst (höchstens [maxHistory]).
+  List<RoundRecord> history = [];
+  static const maxHistory = 60;
   bool seenIntro = false;
 
   /// Ob das System dynamische Farben liefert (Android 12+). Nicht gespeichert.
@@ -197,6 +217,10 @@ class AppState extends ChangeNotifier {
     if (i < 0) return null;
     players[i] = name;
     if (scores.containsKey(old)) scores[name] = scores.remove(old)!;
+    for (final h in history) {
+      if (h.points.containsKey(old)) h.points[name] = h.points.remove(old)!;
+      if (h.imposters.remove(old)) h.imposters.add(name);
+    }
     _save();
     return null;
   }
@@ -204,6 +228,20 @@ class AppState extends ChangeNotifier {
   void reorderPlayer(int oldIndex, int newIndex) {
     final p = players.removeAt(oldIndex);
     players.insert(newIndex > oldIndex ? newIndex - 1 : newIndex, p);
+    _save();
+  }
+
+  /// Setzt die Reihenfolge direkt (z. B. aus dem Sortier-Sheet).
+  void setPlayerOrder(List<String> order) {
+    if (order.length != players.length || !order.every(players.contains)) {
+      return;
+    }
+    players = List.of(order);
+    _save();
+  }
+
+  void shufflePlayers() {
+    players.shuffle(_rng);
     _save();
   }
 
@@ -333,19 +371,23 @@ class AppState extends ChangeNotifier {
   void recordOutcome(Outcome o) {
     final r = round;
     if (r == null) return;
-    for (var i = 0; i < r.players.length; i++) {
-      final name = r.players[i];
-      final imp = r.isImposter(i);
-      final pts = switch (o) {
-        Outcome.imposterWon => imp ? 2 : 0,
-        Outcome.imposterGuessed => imp ? 1 : 0,
-        Outcome.groupWon => imp ? 0 : 1,
-      };
-      scores[name] = (scores[name] ?? 0) + pts;
-    }
+    final pts = pointsFor(r, o);
+    pts.forEach((name, p) => scores[name] = (scores[name] ?? 0) + p);
+    history.add(RoundRecord(imposters: r.imposterNames.toSet(), points: pts));
+    if (history.length > maxHistory) history.removeAt(0);
     roundsPlayed++;
     _save();
   }
+
+  /// Punkte, die jede Person der Runde für dieses Ergebnis bekäme.
+  static Map<String, int> pointsFor(Round r, Outcome o) => {
+    for (var i = 0; i < r.players.length; i++)
+      r.players[i]: switch (o) {
+        Outcome.imposterWon => r.isImposter(i) ? 2 : 0,
+        Outcome.imposterGuessed => r.isImposter(i) ? 1 : 0,
+        Outcome.groupWon => r.isImposter(i) ? 0 : 1,
+      },
+  };
 
   /// Rangliste der aktuellen Spieler (auch mit 0 Punkten).
   List<(String, int)> get leaderboard {
@@ -363,6 +405,7 @@ class AppState extends ChangeNotifier {
   void resetScores() {
     scores = {};
     roundsPlayed = 0;
+    history = [];
     _save();
   }
 
@@ -390,6 +433,10 @@ class AppState extends ChangeNotifier {
       accentIndex = j['accent'] as int? ?? -1;
       scores = (j['scores'] as Map? ?? {}).cast<String, int>();
       roundsPlayed = j['rounds'] as int? ?? 0;
+      history = [
+        for (final h in (j['history'] as List? ?? []))
+          RoundRecord.fromJson(h as Map<String, dynamic>),
+      ];
       seenIntro = j['intro'] as bool? ?? false;
       languageOverride = j['lang'] as String?;
       if (!supportedLanguages.contains(languageOverride)) {
@@ -415,6 +462,7 @@ class AppState extends ChangeNotifier {
         'accent': accentIndex,
         'scores': scores,
         'rounds': roundsPlayed,
+        'history': [for (final h in history) h.toJson()],
         'intro': seenIntro,
         'lang': languageOverride,
       }),

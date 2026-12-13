@@ -65,14 +65,25 @@ ThemeData buildTheme({bool arabic = false}) {
     letterSpacing: 0,
   );
 
+  TextStyle? content(TextStyle? s, double size) => s?.copyWith(
+    fontFamily: arabic ? 'AppArabic' : 'AppSans',
+    fontFamilyFallback: fallback,
+    fontWeight: FontWeight.w800,
+    fontSize: size,
+    height: arabic ? 1.35 : 1.1,
+    letterSpacing: arabic ? 0 : -size * 0.025,
+  );
+
   final t = base.textTheme.apply(
     bodyColor: Groovy.cream,
     displayColor: Groovy.cream,
   );
   final text = t.copyWith(
-    displayLarge: display(t.displayLarge, 64),
-    displayMedium: display(t.displayMedium, 50),
-    displaySmall: display(t.displaySmall, 40),
+    // Inhalte, die man sofort lesen muss (Wort, Namen, Timer): klare,
+    // sehr fette Grotesk statt der verschnörkelten Shrikhand.
+    displayLarge: content(t.displayLarge, 60),
+    displayMedium: content(t.displayMedium, 48),
+    displaySmall: content(t.displaySmall, 38),
     headlineLarge: display(t.headlineLarge, 44),
     headlineMedium: display(t.headlineMedium, 32),
     headlineSmall: t.headlineSmall?.copyWith(

@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
 import '../theme.dart';
+import '../widgets/score_table.dart';
 
 class ScoresScreen extends StatelessWidget {
   const ScoresScreen({super.key});
@@ -88,6 +89,25 @@ class ScoresScreen extends StatelessWidget {
                     fraction: top == 0 ? 0 : board[i].$2 / top,
                     leader: board[i].$2 == top && top > 0,
                   ),
+                if (s.history.isNotEmpty) ...[
+                  const SizedBox(height: 20),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 4),
+                    child: Text(context.l.t('byRound'), style: tt.titleMedium),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
+                    child: Text(
+                      context.l.t('legendImp'),
+                      style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
+                    ),
+                  ),
+                  RoundMatrix(
+                    history: s.history,
+                    names: [for (final e in board) e.$1],
+                    totals: {for (final e in board) e.$1: e.$2},
+                  ),
+                ],
               ],
             ),
     );

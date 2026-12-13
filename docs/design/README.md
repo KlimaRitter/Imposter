@@ -30,3 +30,24 @@ Bewertung, zum Beispiel 1–5 Sterne pro Vorschlag:
 ![Art déco Nacht](vorschlag-5.png)
 
 Das sind Entwürfe, die App selbst ist auf diesem Branch noch unverändert. Nach der Bewertung wird die gewählte Richtung (oder eine Mischung) hier umgesetzt.
+
+---
+
+# Groovy-Varianten
+
+Drei Weiterentwicklungen von „Groovy Seventies“ mit anderen Schriften und Farben. Die Bögen, die Sonne, die Streifen und die Verläufe bleiben.
+
+| | Variante | Farben | Schrift | Bewertung |
+|---|---|---|---|---|
+| A | **Sonnenaufgang** | Hell: Creme, Senf, Orange, Rosé, Lila, Türkis, dazu Pflaume als Schriftfarbe | Fraunces (weich, wie Cooper Black) + Figtree | |
+| B | **Disco-Nacht** | Dunkel: tiefes Violett, Neon-Türkis, Flieder, Pink, Orange, Verläufe in der Schrift | Righteous + Poppins | |
+| C | **Lavendel-Pastell** | Lavendel, Rosa, Pfirsich, Butter, Türkis und Lila als Kontrast, Schachbrett | Bagel Fat One + Nunito | |
+
+## A – Sonnenaufgang
+![Sonnenaufgang](groovy-A.png)
+
+## B – Disco-Nacht
+![Disco-Nacht](groovy-B.png)
+
+## C – Lavendel-Pastell
+![Lavendel-Pastell](groovy-C.png)

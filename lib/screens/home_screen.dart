@@ -271,6 +271,8 @@ class _PlayersCard extends StatelessWidget {
       ..hideCurrentSnackBar()
       ..showSnackBar(
         SnackBar(
+          persist: false,
+          duration: const Duration(seconds: 5),
           content: Text(context.l.t('removed', {'name': name})),
           action: SnackBarAction(
             label: context.l.t('undo'),

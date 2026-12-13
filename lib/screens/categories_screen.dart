@@ -287,6 +287,8 @@ class _CategoryEditorState extends State<CategoryEditor> {
         ..hideCurrentSnackBar()
         ..showSnackBar(
           SnackBar(
+            persist: false,
+            duration: const Duration(seconds: 5),
             content: Text(l.t('deleted', {'name': removed.name})),
             action: SnackBarAction(
               label: l.t('undo'),

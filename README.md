@@ -15,6 +15,12 @@ Alle bekommen dasselbe geheime Wort, nur der Imposter nicht. Reihum sagt jede Pe
 - **Sprachen**: Deutsch, Englisch, Spanisch, Italienisch, Türkisch und Arabisch (von rechts nach links). Standardmäßig gilt die Systemsprache, in den Einstellungen lässt sie sich ändern. Die Sprache gilt für die Oberfläche und die eingebauten Wörter. Eigene Kategorien bleiben, wie sie eingegeben wurden.
 - **Darstellung**: Auto, Hell oder Dunkel. Farben vom Hintergrundbild (Android 12+) oder eine von 5 Akzentfarben. Themed Icon ab Android 13.
 
+## APK herunterladen
+
+Bei jedem Push auf `main` baut GitHub Actions die App und hängt die APK an ein neues Release. Auf dem Handy öffnest du **Releases → neueste Version → `imposter-….apk`**. Du kannst den Bau auch von Hand starten: **Actions → APK bauen → Run workflow**.
+
+Die APK ist mit einem Debug-Schlüssel signiert. Jeder Build hat einen anderen. Vor einem Update musst du die alte Version deshalb erst deinstallieren, dabei gehen Spieler und Punkte verloren.
+
 ## Starten
 
 ```bash

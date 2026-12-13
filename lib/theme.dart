@@ -15,7 +15,14 @@ ThemeData buildTheme(
       ? ColorScheme.fromSeed(seedColor: dynamicScheme.primary, brightness: b)
       : ColorScheme.fromSeed(seedColor: seed, brightness: b);
 
-  final base = ThemeData(colorScheme: scheme, useMaterial3: true);
+  final base = ThemeData(
+    colorScheme: scheme,
+    useMaterial3: true,
+    // Arabisch zuerst in Noto Sans Arabic, lateinische Namen fallen auf
+    // Roboto zurück – und umgekehrt.
+    fontFamily: arabic ? 'AppArabic' : 'AppSans',
+    fontFamilyFallback: arabic ? const ['AppSans'] : const ['AppArabic'],
+  );
   final t = base.textTheme;
 
   double ls(double v) => arabic ? 0 : v;

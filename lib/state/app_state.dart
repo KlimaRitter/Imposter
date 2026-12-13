@@ -1,0 +1,399 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+
+import '../data/words.dart';
+
+/// Eine Wortkategorie – eingebaut oder selbst angelegt.
+class Category {
+  Category({
+    required this.id,
+    required this.name,
+    required this.words,
+    this.custom = false,
+  });
+
+  final String id;
+  final String name;
+  final List<String> words;
+  final bool custom;
+
+  Map<String, dynamic> toJson() => {'id': id, 'name': name, 'words': words};
+
+  static Category fromJson(Map<String, dynamic> j) => Category(
+    id: j['id'] as String,
+    name: j['name'] as String,
+    words: (j['words'] as List).cast<String>(),
+    custom: true,
+  );
+}
+
+/// Eine laufende Runde: wer was sieht, wer anfängt.
+class Round {
+  Round({
+    required this.players,
+    required this.word,
+    required this.category,
+    required this.imposters,
+    required this.starter,
+    required this.showHint,
+  });
+
+  final List<String> players;
+  final String word;
+  final Category category;
+  final Set<int> imposters;
+  final int starter;
+  final bool showHint;
+
+  bool isImposter(int i) => imposters.contains(i);
+
+  /// Sprechreihenfolge, beginnend bei der Startperson.
+  List<String> get speakingOrder => [
+    for (var k = 0; k < players.length; k++)
+      players[(starter + k) % players.length],
+  ];
+
+  List<String> get imposterNames => [for (final i in imposters) players[i]];
+}
+
+enum Outcome { imposterWon, imposterGuessed, groupWon }
+
+/// Akzentfarben für den eigenen Farbwunsch (Material-You-Seeds).
+const accentSeeds = <(String, Color)>[
+  ('Blau', Color(0xFF3D5BA9)),
+  ('Petrol', Color(0xFF006A60)),
+  ('Beere', Color(0xFF8B4A62)),
+  ('Violett', Color(0xFF6750A4)),
+  ('Kupfer', Color(0xFF9A4521)),
+];
+
+class AppState extends ChangeNotifier {
+  AppState(this._prefs) {
+    _load();
+  }
+
+  static Future<AppState> create() async =>
+      AppState(await SharedPreferences.getInstance());
+
+  final SharedPreferences _prefs;
+  final _rng = Random();
+
+  static const minPlayers = 3;
+  static const timerOptions = [60, 180, 300, 0];
+
+  // ---- Einstellungen & Daten ------------------------------------------------
+  List<String> players = [];
+  List<Category> customCategories = [];
+  Set<String> selectedCategoryIds = {'essen', 'tiere', 'orte'};
+  int imposterCount = 1;
+  bool hintEnabled = true;
+  int timerSeconds = 180;
+  ThemeMode themeMode = ThemeMode.system;
+
+  /// -1 = dynamische Farben (Hintergrundbild), sonst Index in [accentSeeds].
+  int accentIndex = -1;
+  Map<String, int> scores = {};
+  int roundsPlayed = 0;
+  bool seenIntro = false;
+
+  /// Ob das System dynamische Farben liefert (Android 12+). Nicht gespeichert.
+  bool dynamicAvailable = false;
+
+  final List<String> _recentWords = [];
+  Round? round;
+
+  List<Category> get builtIns => [
+    for (final e in builtInCategories.entries)
+      Category(id: e.key, name: e.value.$1, words: e.value.$2),
+  ];
+
+  List<Category> get allCategories => [...builtIns, ...customCategories];
+
+  List<Category> get selectedCategories => allCategories
+      .where((c) => selectedCategoryIds.contains(c.id) && c.words.isNotEmpty)
+      .toList();
+
+  /// Höchstens so viele Imposter, dass mindestens zwei das Wort kennen.
+  int get maxImposters => max(1, players.length - 2);
+
+  bool get canStart =>
+      players.length >= minPlayers && selectedCategories.isNotEmpty;
+
+  /// Warum nicht gestartet werden kann – für einen hilfreichen Hinweis.
+  String? get startBlocker {
+    if (players.length < minPlayers) {
+      final n = minPlayers - players.length;
+      return n == 1
+          ? 'Noch 1 Person hinzufügen'
+          : 'Noch $n Personen hinzufügen';
+    }
+    if (selectedCategories.isEmpty) return 'Mindestens eine Kategorie wählen';
+    return null;
+  }
+
+  // ---- Spieler --------------------------------------------------------------
+  /// Gibt eine Fehlermeldung zurück oder null bei Erfolg.
+  String? addPlayer(String raw) {
+    final name = raw.trim();
+    if (name.isEmpty) return 'Bitte einen Namen eingeben';
+    if (name.length > 20) return 'Maximal 20 Zeichen';
+    if (players.any((p) => p.toLowerCase() == name.toLowerCase())) {
+      return '$name ist schon dabei';
+    }
+    players.add(name);
+    _save();
+    return null;
+  }
+
+  void removePlayer(String name) {
+    players.remove(name);
+    imposterCount = imposterCount.clamp(1, maxImposters);
+    _save();
+  }
+
+  String? renamePlayer(String old, String raw) {
+    final name = raw.trim();
+    if (name == old) return null;
+    if (name.isEmpty) return 'Bitte einen Namen eingeben';
+    if (name.length > 20) return 'Maximal 20 Zeichen';
+    if (players.any((p) => p.toLowerCase() == name.toLowerCase())) {
+      return '$name ist schon dabei';
+    }
+    final i = players.indexOf(old);
+    if (i < 0) return null;
+    players[i] = name;
+    if (scores.containsKey(old)) scores[name] = scores.remove(old)!;
+    _save();
+    return null;
+  }
+
+  void reorderPlayer(int oldIndex, int newIndex) {
+    final p = players.removeAt(oldIndex);
+    players.insert(newIndex > oldIndex ? newIndex - 1 : newIndex, p);
+    _save();
+  }
+
+  // ---- Einstellungen --------------------------------------------------------
+  void setImposterCount(int n) {
+    imposterCount = n.clamp(1, maxImposters);
+    _save();
+  }
+
+  void setHint(bool v) {
+    hintEnabled = v;
+    _save();
+  }
+
+  void setTimer(int s) {
+    timerSeconds = s;
+    _save();
+  }
+
+  void setThemeMode(ThemeMode m) {
+    themeMode = m;
+    _save();
+  }
+
+  void setAccent(int i) {
+    accentIndex = i;
+    _save();
+  }
+
+  void markIntroSeen() {
+    seenIntro = true;
+    _save();
+  }
+
+  // ---- Kategorien -----------------------------------------------------------
+  void toggleCategory(String id) {
+    selectedCategoryIds.contains(id)
+        ? selectedCategoryIds.remove(id)
+        : selectedCategoryIds.add(id);
+    _save();
+  }
+
+  /// Zerlegt Eingabetext in Wörter: eine Zeile oder ein Komma pro Wort.
+  static List<String> parseWords(String raw) {
+    final seen = <String>{};
+    return raw
+        .split(RegExp(r'[\n,;]'))
+        .map((w) => w.trim())
+        .where((w) => w.isNotEmpty && seen.add(w.toLowerCase()))
+        .toList();
+  }
+
+  void saveCustomCategory({
+    String? id,
+    required String name,
+    required List<String> words,
+  }) {
+    if (id != null) {
+      final i = customCategories.indexWhere((c) => c.id == id);
+      if (i >= 0) {
+        customCategories[i] = Category(
+          id: id,
+          name: name,
+          words: words,
+          custom: true,
+        );
+      }
+    } else {
+      final newId = 'custom_${DateTime.now().microsecondsSinceEpoch}';
+      customCategories.add(
+        Category(id: newId, name: name, words: words, custom: true),
+      );
+      selectedCategoryIds.add(newId);
+    }
+    _save();
+  }
+
+  Category? deleteCustomCategory(String id) {
+    final i = customCategories.indexWhere((c) => c.id == id);
+    if (i < 0) return null;
+    final removed = customCategories.removeAt(i);
+    final wasSelected = selectedCategoryIds.remove(id);
+    _lastDeleted = (i, removed, wasSelected);
+    _save();
+    return removed;
+  }
+
+  (int, Category, bool)? _lastDeleted;
+
+  void undoDeleteCategory() {
+    final d = _lastDeleted;
+    if (d == null) return;
+    customCategories.insert(d.$1.clamp(0, customCategories.length), d.$2);
+    if (d.$3) selectedCategoryIds.add(d.$2.id);
+    _lastDeleted = null;
+    _save();
+  }
+
+  // ---- Spielablauf ----------------------------------------------------------
+  Round startRound() {
+    final cats = selectedCategories;
+    final cat = cats[_rng.nextInt(cats.length)];
+
+    // Wörter der letzten Runden möglichst nicht wiederholen.
+    var pool = cat.words.where((w) => !_recentWords.contains(w)).toList();
+    if (pool.isEmpty) pool = cat.words;
+    final word = pool[_rng.nextInt(pool.length)];
+    _recentWords.add(word);
+    if (_recentWords.length > 30) _recentWords.removeAt(0);
+
+    final idx = List.generate(players.length, (i) => i)..shuffle(_rng);
+    final count = imposterCount.clamp(1, maxImposters);
+
+    round = Round(
+      players: List.of(players),
+      word: word,
+      category: cat,
+      imposters: idx.take(count).toSet(),
+      starter: _rng.nextInt(players.length),
+      showHint: hintEnabled,
+    );
+    return round!;
+  }
+
+  /// Punkte: Imposter unentdeckt +2 · enttarnt, aber Wort erraten +1 ·
+  /// enttarnt und nicht erraten: alle anderen +1.
+  void recordOutcome(Outcome o) {
+    final r = round;
+    if (r == null) return;
+    for (var i = 0; i < r.players.length; i++) {
+      final name = r.players[i];
+      final imp = r.isImposter(i);
+      final pts = switch (o) {
+        Outcome.imposterWon => imp ? 2 : 0,
+        Outcome.imposterGuessed => imp ? 1 : 0,
+        Outcome.groupWon => imp ? 0 : 1,
+      };
+      scores[name] = (scores[name] ?? 0) + pts;
+    }
+    roundsPlayed++;
+    _save();
+  }
+
+  /// Rangliste der aktuellen Spieler (auch mit 0 Punkten).
+  List<(String, int)> get leaderboard {
+    final names = {
+      ...players,
+      ...scores.keys.where((k) => (scores[k] ?? 0) > 0),
+    };
+    final list = [for (final n in names) (n, scores[n] ?? 0)];
+    list.sort(
+      (a, b) => b.$2 != a.$2 ? b.$2.compareTo(a.$2) : a.$1.compareTo(b.$1),
+    );
+    return list;
+  }
+
+  void resetScores() {
+    scores = {};
+    roundsPlayed = 0;
+    _save();
+  }
+
+  // ---- Persistenz -----------------------------------------------------------
+  static const _key = 'imposter_state_v1';
+
+  void _load() {
+    try {
+      final raw = _prefs.getString(_key);
+      if (raw == null) return;
+      final j = jsonDecode(raw) as Map<String, dynamic>;
+      players = (j['players'] as List? ?? []).cast<String>();
+      customCategories = [
+        for (final c in (j['custom'] as List? ?? []))
+          Category.fromJson(c as Map<String, dynamic>),
+      ];
+      selectedCategoryIds =
+          (j['selected'] as List? ?? ['essen', 'tiere', 'orte'])
+              .cast<String>()
+              .toSet();
+      imposterCount = j['imposters'] as int? ?? 1;
+      hintEnabled = j['hint'] as bool? ?? true;
+      timerSeconds = j['timer'] as int? ?? 180;
+      themeMode = ThemeMode.values[j['theme'] as int? ?? 0];
+      accentIndex = j['accent'] as int? ?? -1;
+      scores = (j['scores'] as Map? ?? {}).cast<String, int>();
+      roundsPlayed = j['rounds'] as int? ?? 0;
+      seenIntro = j['intro'] as bool? ?? false;
+    } catch (_) {
+      // Beschädigte Daten: mit Standardwerten weitermachen.
+    }
+  }
+
+  void _save() {
+    notifyListeners();
+    _prefs.setString(
+      _key,
+      jsonEncode({
+        'players': players,
+        'custom': [for (final c in customCategories) c.toJson()],
+        'selected': selectedCategoryIds.toList(),
+        'imposters': imposterCount,
+        'hint': hintEnabled,
+        'timer': timerSeconds,
+        'theme': themeMode.index,
+        'accent': accentIndex,
+        'scores': scores,
+        'rounds': roundsPlayed,
+        'intro': seenIntro,
+      }),
+    );
+  }
+}
+
+/// Macht den [AppState] im Widget-Baum verfügbar – ohne extra Paket.
+class AppScope extends InheritedNotifier<AppState> {
+  const AppScope({super.key, required AppState state, required super.child})
+    : super(notifier: state);
+
+  static AppState of(BuildContext context) =>
+      context.dependOnInheritedWidgetOfExactType<AppScope>()!.notifier!;
+
+  static AppState read(BuildContext context) =>
+      context.getInheritedWidgetOfExactType<AppScope>()!.notifier!;
+}

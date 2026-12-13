@@ -1,0 +1,465 @@
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
+
+import '../state/app_state.dart';
+import 'pass_screen.dart';
+
+class ResultScreen extends StatefulWidget {
+  const ResultScreen({super.key});
+
+  @override
+  State<ResultScreen> createState() => _ResultScreenState();
+}
+
+class _ResultScreenState extends State<ResultScreen> {
+  bool _revealed = false;
+  Outcome? _outcome;
+
+  void _reveal() {
+    HapticFeedback.heavyImpact();
+    setState(() => _revealed = true);
+  }
+
+  void _commit() {
+    final s = AppScope.read(context);
+    if (_outcome != null) s.recordOutcome(_outcome!);
+  }
+
+  void _nextRound() {
+    final s = AppScope.read(context);
+    _commit();
+    if (!s.canStart) {
+      Navigator.of(context).pop();
+      return;
+    }
+    s.startRound();
+    Navigator.of(context)
+        .pushReplacement(MaterialPageRoute(builder: (_) => const PassScreen()));
+  }
+
+  void _home() {
+    _commit();
+    Navigator.of(context).pop();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final r = AppScope.read(context).round!;
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final names = r.imposterNames;
+    final multi = names.length > 1;
+
+    return PopScope(
+      canPop: false,
+      onPopInvokedWithResult: (didPop, _) {
+        if (!didPop) _home();
+      },
+      child: Scaffold(
+        appBar: AppBar(
+          automaticallyImplyLeading: false,
+          centerTitle: true,
+          title: const Text('Auflösung'),
+        ),
+        body: SafeArea(
+          top: false,
+          child: Column(
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                  children: [
+                    AnimatedSwitcher(
+                      duration: const Duration(milliseconds: 320),
+                      layoutBuilder: (current, previous) => Stack(
+                        alignment: Alignment.topCenter,
+                        children: [
+                          ...previous,
+                          if (current != null)
+                            SizedBox(width: double.infinity, child: current),
+                        ],
+                      ),
+                      switchInCurve: Curves.easeOutBack,
+                      transitionBuilder: (c, a) => FadeTransition(
+                        opacity: a,
+                        child: ScaleTransition(
+                          scale: Tween(begin: 0.9, end: 1.0).animate(a),
+                          child: c,
+                        ),
+                      ),
+                      child: _revealed
+                          ? _ImposterCard(
+                              key: const ValueKey('rev'),
+                              names: names,
+                            )
+                          : _HiddenCard(
+                              key: const ValueKey('hid'),
+                              onReveal: _reveal,
+                              multi: multi,
+                            ),
+                    ),
+                    const SizedBox(height: 12),
+                    AnimatedOpacity(
+                      opacity: _revealed ? 1 : 0,
+                      duration: const Duration(milliseconds: 250),
+                      child: IgnorePointer(
+                        ignoring: !_revealed,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            Card(
+                              child: Padding(
+                                padding: const EdgeInsets.fromLTRB(
+                                  20,
+                                  18,
+                                  20,
+                                  18,
+                                ),
+                                child: Row(
+                                  children: [
+                                    Expanded(
+                                      child: Column(
+                                        crossAxisAlignment:
+                                            CrossAxisAlignment.start,
+                                        children: [
+                                          Text(
+                                            'Das Wort war',
+                                            style: tt.bodyMedium?.copyWith(
+                                              color: cs.onSurfaceVariant,
+                                            ),
+                                          ),
+                                          Text(
+                                            r.word,
+                                            style: tt.headlineMedium,
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                    Chip(
+                                      label: Text(r.category.name),
+                                      backgroundColor: cs.secondaryContainer,
+                                      side: BorderSide.none,
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 24),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                'Wie ist es ausgegangen?',
+                                style: tt.titleMedium,
+                              ),
+                            ),
+                            const SizedBox(height: 4),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                multi
+                                    ? 'Wurden die Imposter enttarnt, dürfen sie gemeinsam einmal raten.'
+                                    : 'Wurde ${names.first} enttarnt, darf ${names.first} einmal das Wort raten.',
+                                style: tt.bodyMedium?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 12),
+                            _OutcomeTile(
+                              selected: _outcome == Outcome.imposterWon,
+                              icon: Icons.theater_comedy_rounded,
+                              title: multi
+                                  ? 'Imposter nicht erwischt'
+                                  : '${names.first} nicht erwischt',
+                              points:
+                                  '+2 für ${multi ? 'die Imposter' : names.first}',
+                              onTap: () => setState(
+                                () => _outcome = Outcome.imposterWon,
+                              ),
+                            ),
+                            _OutcomeTile(
+                              selected: _outcome == Outcome.imposterGuessed,
+                              icon: Icons.lightbulb_outline_rounded,
+                              title: 'Erwischt, aber Wort erraten',
+                              points:
+                                  '+1 für ${multi ? 'die Imposter' : names.first}',
+                              onTap: () => setState(
+                                () => _outcome = Outcome.imposterGuessed,
+                              ),
+                            ),
+                            _OutcomeTile(
+                              selected: _outcome == Outcome.groupWon,
+                              icon: Icons.groups_rounded,
+                              title: 'Erwischt und falsch geraten',
+                              points: '+1 für alle anderen',
+                              onTap: () =>
+                                  setState(() => _outcome = Outcome.groupWon),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              AnimatedSwitcher(
+                duration: const Duration(milliseconds: 200),
+                child: !_revealed
+                    ? const SizedBox(key: ValueKey('none'), height: 0)
+                    : Padding(
+                        key: const ValueKey('btns'),
+                        padding: const EdgeInsets.fromLTRB(16, 8, 16, 16),
+                        child: Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            SizedBox(
+                              width: double.infinity,
+                              child: FilledButton.icon(
+                                style: FilledButton.styleFrom(
+                                  minimumSize: const Size(64, 60),
+                                ),
+                                onPressed: _nextRound,
+                                icon: const Icon(Icons.replay_rounded),
+                                label: Text(
+                                  _outcome == null
+                                      ? 'Nächste Runde (ohne Punkte)'
+                                      : 'Nächste Runde',
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 10),
+                            SizedBox(
+                              width: double.infinity,
+                              child: OutlinedButton(
+                                onPressed: _home,
+                                child: const Text(
+                                  'Spieler & Kategorien ändern',
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _HiddenCard extends StatelessWidget {
+  const _HiddenCard({super.key, required this.onReveal, required this.multi});
+  final VoidCallback onReveal;
+  final bool multi;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Card(
+      color: cs.surfaceContainerHigh,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 36, 24, 28),
+        child: Column(
+          children: [
+            Icon(Icons.how_to_vote_rounded, size: 56, color: cs.primary),
+            const SizedBox(height: 16),
+            Text(
+              'Habt ihr abgestimmt?',
+              textAlign: TextAlign.center,
+              style: tt.headlineSmall?.copyWith(fontWeight: FontWeight.w700),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              'Zeigt alle gleichzeitig auf die Person, die ihr verdächtigt. Dann aufdecken.',
+              textAlign: TextAlign.center,
+              style: tt.bodyLarge?.copyWith(
+                color: cs.onSurfaceVariant,
+                height: 1.4,
+              ),
+            ),
+            const SizedBox(height: 24),
+            FilledButton.icon(
+              onPressed: onReveal,
+              icon: const Icon(Icons.visibility_rounded),
+              label: Text(multi ? 'Imposter zeigen' : 'Imposter zeigen'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ImposterCard extends StatelessWidget {
+  const _ImposterCard({super.key, required this.names});
+  final List<String> names;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    final multi = names.length > 1;
+    return Card(
+      color: cs.errorContainer,
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(24, 28, 24, 28),
+        child: Column(
+          children: [
+            Text(
+              multi ? 'DIE IMPOSTER WAREN' : 'DER IMPOSTER WAR',
+              style: tt.labelLarge?.copyWith(
+                letterSpacing: 1.6,
+                color: cs.error,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            const SizedBox(height: 18),
+            Wrap(
+              alignment: WrapAlignment.center,
+              spacing: 20,
+              runSpacing: 16,
+              children: [
+                for (final n in names)
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Transform.rotate(
+                        angle: -0.1,
+                        child: Container(
+                          width: multi ? 72 : 96,
+                          height: multi ? 72 : 96,
+                          decoration: BoxDecoration(
+                            color: cs.error,
+                            borderRadius: BorderRadius.circular(
+                              multi ? 26 : 34,
+                            ),
+                          ),
+                          alignment: Alignment.center,
+                          child: Text(
+                            n.characters.first.toUpperCase(),
+                            style: TextStyle(
+                              fontSize: multi ? 32 : 42,
+                              fontWeight: FontWeight.w700,
+                              color: cs.onError,
+                            ),
+                          ),
+                        ),
+                      ),
+                      const SizedBox(height: 14),
+                      Text(
+                        n,
+                        style: (multi ? tt.headlineMedium : tt.displaySmall)
+                            ?.copyWith(
+                              color: cs.onErrorContainer,
+                              fontWeight: FontWeight.w800,
+                            ),
+                      ),
+                    ],
+                  ),
+              ],
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _OutcomeTile extends StatelessWidget {
+  const _OutcomeTile({
+    required this.selected,
+    required this.icon,
+    required this.title,
+    required this.points,
+    required this.onTap,
+  });
+
+  final bool selected;
+  final IconData icon;
+  final String title;
+  final String points;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    final tt = Theme.of(context).textTheme;
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 8),
+      child: Semantics(
+        selected: selected,
+        inMutuallyExclusiveGroup: true,
+        child: Material(
+          color: selected ? cs.secondaryContainer : cs.surfaceContainer,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(
+              color: selected ? cs.secondary : Colors.transparent,
+              width: 1.5,
+            ),
+          ),
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: () {
+              HapticFeedback.selectionClick();
+              onTap();
+            },
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
+              child: Row(
+                children: [
+                  Icon(
+                    icon,
+                    color: selected
+                        ? cs.onSecondaryContainer
+                        : cs.onSurfaceVariant,
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          title,
+                          style: tt.bodyLarge?.copyWith(
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        Text(
+                          points,
+                          style: tt.bodyMedium?.copyWith(
+                            color: cs.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  AnimatedScale(
+                    scale: selected ? 1 : 0.6,
+                    duration: const Duration(milliseconds: 180),
+                    curve: Curves.easeOutBack,
+                    child: AnimatedOpacity(
+                      opacity: selected ? 1 : 0,
+                      duration: const Duration(milliseconds: 150),
+                      child: Icon(
+                        Icons.check_circle_rounded,
+                        color: cs.secondary,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}

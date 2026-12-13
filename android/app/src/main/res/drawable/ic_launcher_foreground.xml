@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Imposter-Figur: Kopf mit Augenmaske und Schultern, im 108dp-Raster. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:fillType="evenOdd"
+        android:pathData="M54,30a14,14 0 1,1 0,28a14,14 0 1,1 0,-28z
+                          M45,40h18a4,4 0 0,1 0,8h-18a4,4 0 0,1 0,-8z
+                          M47.5,44a2.5,2 0 1,0 5,0a2.5,2 0 1,0 -5,0z
+                          M55.5,44a2.5,2 0 1,0 5,0a2.5,2 0 1,0 -5,0z"/>
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M32,108V82c0,-12.5 9.8,-20 22,-20s22,7.5 22,20v26z"/>
+</vector>

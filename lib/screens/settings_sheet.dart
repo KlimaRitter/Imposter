@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:material_ui/material_ui.dart';
 
 import '../l10n/strings.dart';
@@ -74,8 +75,10 @@ class _SettingsSheet extends StatelessWidget {
               l.t('langInfo'),
               style: tt.bodySmall?.copyWith(color: cs.onSurfaceVariant),
             ),
-            const SizedBox(height: 28),
-            const UpdateSection(),
+            if (!kIsWeb) ...[
+              const SizedBox(height: 28),
+              const UpdateSection(),
+            ],
           ],
         ),
       ),

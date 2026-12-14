@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -12,7 +13,7 @@ Future<void> main() async {
   final state = await AppState.create();
   runApp(ImposterApp(state: state));
   // Leise im Hintergrund nach einer neuen Version schauen.
-  if (!state.updater.isDevBuild) {
+  if (!kIsWeb && !state.updater.isDevBuild) {
     Future.delayed(
       const Duration(seconds: 2),
       () => state.updater.check(silent: true),

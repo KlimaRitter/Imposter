@@ -84,13 +84,16 @@ class Updater extends ChangeNotifier {
     final m = RegExp(r'^build-(\d+)$').firstMatch(tag);
     if (m == null) return null;
     final assets = (j['assets'] as List? ?? []).cast<Map<String, dynamic>>();
-    final apk = assets
+    final apks = assets
         .where((a) => (a['name'] as String? ?? '').endsWith('.apk'))
-        .firstOrNull;
+        .toList();
     final page = j['html_url'] as String? ?? '';
+    // Bei mehreren APKs (arm64/armv7) wählt man auf der Release-Seite.
     return UpdateInfo(
       build: int.parse(m.group(1)!),
-      apkUrl: apk?['browser_download_url'] as String? ?? page,
+      apkUrl: apks.length == 1
+          ? apks.first['browser_download_url'] as String? ?? page
+          : page,
       pageUrl: page,
     );
   }

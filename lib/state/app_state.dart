@@ -6,6 +6,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 
 import '../data/words.dart';
 import '../l10n/strings.dart';
+import 'share_code.dart';
 import 'updater.dart';
 
 /// Eine Wortkategorie – eingebaut oder selbst angelegt.
@@ -332,6 +333,45 @@ class AppState extends ChangeNotifier {
       selectedCategoryIds.add(newId);
     }
     _save();
+  }
+
+  /// Übernimmt eine geteilte Kategorie. Gibt es schon eine eigene mit
+  /// gleichem Namen, kommen nur die fehlenden Wörter dazu.
+  /// Gibt die Zahl der neuen Wörter zurück (0 = alles schon da).
+  int importCategory(SharedCategory shared) {
+    final key = shared.name.toLowerCase();
+    final i = customCategories.indexWhere((c) => c.name.toLowerCase() == key);
+    if (i < 0) {
+      saveCustomCategory(name: shared.name, words: List.of(shared.words));
+      return shared.words.length;
+    }
+    final old = customCategories[i];
+    final known = {for (final w in old.words) w.toLowerCase()};
+    final fresh = [
+      for (final w in shared.words)
+        if (known.add(w.toLowerCase())) w,
+    ];
+    if (fresh.isEmpty) return 0;
+    saveCustomCategory(
+      id: old.id,
+      name: old.name,
+      words: [...old.words, ...fresh],
+    );
+    selectedCategoryIds.add(old.id);
+    _save();
+    return fresh.length;
+  }
+
+  /// Wie viele Wörter ein Import neu brächte, und ob er eine
+  /// vorhandene Kategorie ergänzt.
+  (int fresh, bool merges) previewImport(SharedCategory shared) {
+    final key = shared.name.toLowerCase();
+    final old = customCategories
+        .where((c) => c.name.toLowerCase() == key)
+        .firstOrNull;
+    if (old == null) return (shared.words.length, false);
+    final known = {for (final w in old.words) w.toLowerCase()};
+    return (shared.words.where((w) => known.add(w.toLowerCase())).length, true);
   }
 
   Category? deleteCustomCategory(String id) {

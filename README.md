@@ -29,6 +29,7 @@
 |---|---|
 | **Spieler** | Hinzufügen, umbenennen, entfernen (mit Rückgängig). Reihenfolge per Ziehen festlegen oder mischen. Alles bleibt gespeichert. |
 | **Wörter** | 8 Kategorien mit je 100 Wörtern in jeder Sprache. Eigene Kategorien, jedes Wort als eigener Chip; Listen mit Kommas werden automatisch aufgeteilt. |
+| **Teilen** | Eigene Kategorien als QR-Code oder Link weitergeben. Empfangen per Scanner oder eingefügtem Link; gibt es die Kategorie schon, kommen nur die neuen Wörter dazu. Der Link öffnet die Web-Version, damit klappt es auch auf dem iPhone. |
 | **Runde** | 1 bis Spieler − 2 Imposter, Hinweis an/aus, Diskussionszeit 1, 3 oder 5 Minuten oder ohne Timer. Zufällige Startperson, Bildschirm bleibt an. |
 | **Punkte** | Punktestand-Tabelle direkt nach der Auflösung, Rangliste und Runde-für-Runde-Tabelle, in der die Imposter markiert sind. |
 | **Sprachen** | Deutsch, Englisch, Spanisch, Italienisch, Türkisch, Arabisch (von rechts nach links). Standard ist die Systemsprache. |
@@ -81,9 +82,10 @@ lib/
   theme.dart                 Farben und Schriften (Groovy Seventies)
   state/app_state.dart       Spielzustand, Regeln, Punkte, Verlauf, Speicherung
   state/updater.dart         Update-Suche über GitHub-Releases
+  state/share_code.dart      Kategorie ↔ Link (#k=…), Grenzen gegen kaputte Links
   data/words.dart            Lädt die Wortlisten
   l10n/strings.dart          Alle Texte in 6 Sprachen
-  screens/                   Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Einstellungen
+  screens/                   Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Teilen/Import, Einstellungen
   widgets/groovy.dart        Farben, Regenbogen-Bögen, Retro-Sonne, Verlaufs-Buttons
   widgets/score_table.dart   Punktestand- und Runden-Tabelle
   widgets/update_ui.dart     Update-Hinweis und Abschnitt in den Einstellungen

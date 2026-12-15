@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 
 import '../l10n/strings.dart';
 import '../state/app_state.dart';
+import 'share_sheets.dart';
 
 class CategoriesScreen extends StatelessWidget {
   const CategoriesScreen({super.key});
@@ -19,7 +20,20 @@ class CategoriesScreen extends StatelessWidget {
     );
 
     return Scaffold(
-      appBar: AppBar(title: Text(context.l.t('categories'))),
+      appBar: AppBar(
+        title: Text(context.l.t('categories')),
+        actions: [
+          Tooltip(
+            message: context.l.t('importCategory'),
+            child: TextButton.icon(
+              icon: const Icon(Icons.qr_code_scanner_rounded),
+              label: Text(context.l.t('import')),
+              onPressed: () => showImportSheet(context),
+            ),
+          ),
+          const SizedBox(width: 8),
+        ],
+      ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _openEditor(context),
         icon: const Icon(Icons.add_rounded),
@@ -256,6 +270,19 @@ class _CategoryEditorState extends State<CategoryEditor> {
     Navigator.pop(context);
   }
 
+  /// Teilt den aktuellen Stand, auch wenn er noch nicht gespeichert ist.
+  void _share() {
+    if (_input.text.trim().isNotEmpty) _addFromInput();
+    final name = _name.text.trim();
+    setState(() {
+      _nameError = name.isEmpty ? context.l.t('errCatName') : null;
+      _wordsError = _list.length < 2 ? context.l.t('errCatWords') : null;
+    });
+    if (_nameError != null || _wordsError != null) return;
+    FocusScope.of(context).unfocus();
+    showShareSheet(context, name: name, words: List.of(_list));
+  }
+
   Future<void> _delete() async {
     final s = AppScope.read(context);
     final messenger = ScaffoldMessenger.of(context);
@@ -463,6 +490,29 @@ class _CategoryEditorState extends State<CategoryEditor> {
                             onDeleted: () => _removeWord(w),
                           ),
                       ],
+                    ),
+                  ),
+          ),
+          // Teilen, sobald es etwas zu teilen gibt.
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            curve: Curves.easeOut,
+            alignment: Alignment.topCenter,
+            child: count < 2
+                ? const SizedBox(width: double.infinity)
+                : Padding(
+                    padding: const EdgeInsets.only(top: 28),
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FilledButton.tonalIcon(
+                        style: FilledButton.styleFrom(
+                          minimumSize: const Size(0, 48),
+                          padding: const EdgeInsets.symmetric(horizontal: 20),
+                        ),
+                        icon: const Icon(Icons.qr_code_2_rounded),
+                        label: Text(context.l.t('shareCategory')),
+                        onPressed: _share,
+                      ),
                     ),
                   ),
           ),

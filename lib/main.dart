@@ -4,6 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import 'l10n/strings.dart';
 import 'screens/home_screen.dart';
+import 'screens/share_sheets.dart';
 import 'state/app_state.dart';
 import 'theme.dart';
 
@@ -32,11 +33,26 @@ class ImposterApp extends StatefulWidget {
 
 class _ImposterAppState extends State<ImposterApp> with WidgetsBindingObserver {
   AppState get state => widget.state;
+  final _navigator = GlobalKey<NavigatorState>();
 
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    // Web: Wurde die App über einen geteilten Kategorie-Link geöffnet?
+    final shared = sharedFromLaunchUrl();
+    if (shared != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) async {
+        final ctx = _navigator.currentContext;
+        if (ctx == null) return;
+        await showImportPreview(ctx, shared);
+        // Link aus der Adresszeile nehmen, damit ein Neuladen nicht erneut fragt.
+        SystemNavigator.routeInformationUpdated(
+          uri: Uri(path: '/'),
+          replace: true,
+        );
+      });
+    }
   }
 
   @override
@@ -84,7 +100,10 @@ class _ImposterAppState extends State<ImposterApp> with WidgetsBindingObserver {
               theme: theme,
               darkTheme: theme,
               themeMode: ThemeMode.dark,
-              home: const HomeScreen(),
+              navigatorKey: _navigator,
+              // Ein geteilter Link (#k=…) ist keine Route: immer beim Start beginnen.
+              onGenerateInitialRoutes: (_) => [_homeRoute()],
+              onGenerateRoute: (_) => _homeRoute(),
             ),
           );
         },
@@ -92,3 +111,6 @@ class _ImposterAppState extends State<ImposterApp> with WidgetsBindingObserver {
     );
   }
 }
+
+Route<void> _homeRoute() =>
+    MaterialPageRoute(builder: (_) => const HomeScreen());

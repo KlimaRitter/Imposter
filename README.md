@@ -1,111 +1,112 @@
 <p align="center">
-  <img src="docs/icon.png" width="112" alt="App-Icon: Retro-Sonne mit Augenmaske">
+  <img src="docs/icon.png" width="112" alt="App icon: retro sun with an eye mask">
 </p>
 
 <h1 align="center">Imposter</h1>
 
 <p align="center">
-  Das Party-Wortspiel für ein Handy, das reihum geht.<br>
-  Alle kennen das geheime Wort – bis auf einen.
+  The party word game for one phone passed around the group.<br>
+  Everyone knows the secret word – except one player.
 </p>
 
 <p align="center">
-  <a href="../../releases/latest"><b>⬇ Neueste APK herunterladen</b></a>
+  <a href="../../releases/latest"><b>⬇ Download latest APK</b></a> (Android)<br>
+  <a href="https://klimaritter.github.io/Imposter/"><b>▶ Start the web version</b></a> (any phone, including iPhone)
 </p>
 
-![Startseite, Wortkarte, Auflösung mit Punktestand und Runde-für-Runde-Tabelle](docs/screens.png)
+![Home screen, word card, reveal with score and round-by-round table](docs/screens.png)
 
-## So wird gespielt
+## How to play
 
-1. **Spieler eintragen**, Kategorien wählen und festlegen, wie viele Imposter mitspielen.
-2. **Handy weitergeben.** Wer dran ist, hält den Finger auf die Karte und sieht das Wort. Der Imposter sieht nur „Du bist der Imposter“ und, wenn eingeschaltet, die Kategorie als Hinweis.
-3. **Reihum ein Wort sagen**, das zum geheimen Wort passt, ohne es zu verraten. Der Imposter muss bluffen.
-4. **Diskutieren und abstimmen.** Alle zeigen gleichzeitig auf ihren Verdacht.
-5. **Auflösen und Punkte vergeben.** Imposter unentdeckt: +2 für den Imposter. Enttarnt, aber Wort erraten: +1 für den Imposter. Enttarnt und falsch geraten: +1 für alle anderen.
+1. **Add players**, pick categories and choose how many imposters join the round.
+2. **Pass the phone on.** Whoever is up next holds a finger on the card to see the word. The imposter only sees “You are the imposter” and, if enabled, the category as a hint.
+3. **Say one word each**, something that fits the secret word without giving it away. The imposter has to bluff.
+4. **Discuss and vote.** Everyone points at their suspect at the same time.
+5. **Reveal and score.** Imposter not caught: +2 for the imposter. Caught but guessed the word: +1 for the imposter. Caught and guessed wrong: +1 for everyone else.
 
-## Was die App kann
+## What the app can do
 
 | | |
 |---|---|
-| **Spieler** | Hinzufügen, umbenennen, entfernen (mit Rückgängig). Reihenfolge per Ziehen festlegen oder mischen. Alles bleibt gespeichert. |
-| **Wörter** | 8 Kategorien mit je 100 Wörtern in jeder Sprache. Eigene Kategorien, jedes Wort als eigener Chip; Listen mit Kommas werden automatisch aufgeteilt. |
-| **Teilen** | Eigene Kategorien als QR-Code oder Link weitergeben. Empfangen per Scanner oder eingefügtem Link; gibt es die Kategorie schon, kommen nur die neuen Wörter dazu. Der Link öffnet die Web-Version, damit klappt es auch auf dem iPhone. |
-| **Runde** | 1 bis Spieler − 2 Imposter, Hinweis an/aus, Diskussionszeit 1, 3 oder 5 Minuten oder ohne Timer. Zufällige Startperson, Bildschirm bleibt an. |
-| **Punkte** | Punktestand-Tabelle direkt nach der Auflösung, Rangliste und Runde-für-Runde-Tabelle, in der die Imposter markiert sind. |
-| **Sprachen** | Deutsch, Englisch, Spanisch, Italienisch, Türkisch, Arabisch (von rechts nach links). Standard ist die Systemsprache. |
-| **Updates** | Die App schaut beim Start, ob es eine neue Version gibt, und bietet den Download an. Spieler und Punkte bleiben beim Update erhalten. |
-| **Look** | „Groovy Seventies“: Petrol, Creme und Regenbogenfarben, Retro-Sonne, Verlaufs-Buttons. Shrikhand für Überschriften, DM Sans für alles, was man schnell lesen muss. Themed Icon ab Android 13. |
+| **Players** | Add, rename, remove (with undo). Set the order by dragging or shuffle. Everything stays saved. |
+| **Words** | 8 categories with 100 words each in every language. Your own categories, each word as its own chip; comma-separated lists are split automatically. |
+| **Sharing** | Pass your own categories on as a QR code or link. Receive them via scanner or pasted link; if the category already exists, only the new words are added. The link opens the web version, so it works on iPhone too. |
+| **Round** | 1 to players − 2 imposters, hint on/off, discussion time 1, 3 or 5 minutes or no timer. Random starting player, screen stays awake. |
+| **Scores** | Score table right after the reveal, ranking and a round-by-round table with the imposters marked. |
+| **Languages** | German, English, Spanish, Italian, Turkish, Arabic (right to left). Defaults to the system language. |
+| **Updates** | The app checks for a new version at startup and offers the download. Players and scores survive the update. |
+| **Look** | “Groovy Seventies”: petrol, cream and rainbow colors, retro sun, gradient buttons. Shrikhand for headings, DM Sans for everything that needs fast reading. Themed icon from Android 13. |
 
-## Installieren
+## Installing
 
-Auf dem Android-Handy **[Releases → neueste Version](../../releases/latest)** öffnen, `imposter-….apk` laden und öffnen. Beim ersten Mal fragt Android, ob der Browser Apps installieren darf: erlauben.
+On the Android phone, open **[Releases → latest version](../../releases/latest)**, download `imposter-….apk` and open it. The first time, Android asks whether the browser may install apps: allow it.
 
-Spätere Updates meldet die App selbst. Ein Tipp auf **Herunterladen**, dann die APK öffnen und **Aktualisieren** wählen.
+Later updates announce themselves in the app. Tap **Download**, then open the APK and choose **Update**.
 
-**Ohne Android** geht es auch im Browser: **[Web-Version öffnen](https://klimaritter.github.io/Imposter/)**. Die Web-Version (PWA) läuft auf jedem Handy, auch auf dem iPhone – genau wie die APK, nur ohne Update-Suche, der Browser holt sich die neue Version beim Neuladen selbst. Über **Teilen → Zum Home-Bildschirm hinzufügen** landet sie mit eigenem Icon als App auf dem Startbildschirm und öffnet dort im Vollbild. Geteilte Kategorien-Links öffnen diese Web-Version, damit der Import auf dem iPhone klappt.
+**No Android?** The browser works too: **[Open the web version](https://klimaritter.github.io/Imposter/)**. The web version (PWA) runs on any phone, including iPhone – just like the APK, only without the update check; the browser fetches the new version on reload itself. On the first visit a small popup offers to install it as an app; on iPhone, **Share → Add to Home Screen** puts it on the home screen with its own icon, opening full screen. Shared category links open this web version, so importing works on iPhone.
 
-> **Einmalig neu installieren:** `build-1` und alle `design-…`-Vorabversionen waren mit wechselnden Testschlüsseln signiert. Android nimmt darauf kein Update an. Deinstalliere sie einmal und installiere die neue Version, danach klappen Updates direkt.
+> **One-time reinstall:** `build-1` and all `design-…` preview versions were signed with changing test keys. Android accepts no update on top of those. Uninstall them once and install the new version; updates work directly after that.
 
-## Wie Releases entstehen
+## How releases are made
 
-GitHub Actions baut bei jedem Push die App (`.github/workflows/apk.yml`): Analyse, Tests, dann die APK.
+GitHub Actions builds the app on every push (`.github/workflows/apk.yml`): analysis, tests, then the APK.
 
-- **Push auf `main`** → Release `build-<n>`, als „Latest“ markiert. Nur diese Releases meldet die App als Update.
-- **Push auf `design/…`** → Vorabversion `design-<n>` zum Ausprobieren.
-- Von Hand: **Actions → APK bauen → Run workflow**.
+- **Push to `main`** → release `build-<n>`, marked as “Latest”. Only these releases are reported to the app as updates.
+- **Push to `design/…`** → preview version `design-<n>` to try out.
+- Manually: **Actions → APK bauen → Run workflow**.
 
-Die **Web-Version** baut ein zweiter Workflow (`.github/workflows/pwa.yml`): Bei jedem Push auf `main` läuft `flutter build web --release --base-href "/Imposter/"` und veröffentlicht `build/web` über GitHub Pages auf **<https://klimaritter.github.io/Imposter/>**. Vorher muss in den Repo-Einstellungen unter **Settings → Pages** als Quelle „GitHub Actions“ stehen. Von Hand: **Actions → PWA veröffentlichen → Run workflow**.
+The **web version** is built by a second workflow (`.github/workflows/pwa.yml`): on every push to `main`, `flutter build web --release --base-href "/Imposter/"` runs and publishes `build/web` via GitHub Pages to **<https://klimaritter.github.io/Imposter/>**. The repo settings need **Settings → Pages** set to source “GitHub Actions” first. Manually: **Actions → PWA veröffentlichen → Run workflow**.
 
-`<n>` ist die Nummer des Workflow-Laufs. Sie wird als Build-Nummer in die App eingebaut (`--dart-define=BUILD_NUMBER`), die App vergleicht sie mit dem neuesten Release.
+`<n>` is the workflow run number. It is built into the app as the build number (`--dart-define=BUILD_NUMBER`), and the app compares it against the newest release.
 
-**Signieren.** Updates lassen sich nur installieren, wenn jede APK mit demselben Schlüssel signiert ist. Der Workflow liest ihn aus zwei Repo-Secrets:
+**Signing.** Updates only install if every APK is signed with the same key. The workflow reads it from two repo secrets:
 
-| Secret | Inhalt |
+| Secret | Content |
 |---|---|
-| `ANDROID_KEYSTORE_BASE64` | Keystore-Datei, base64-kodiert (Alias `imposter`) |
-| `ANDROID_KEYSTORE_PASSWORD` | Passwort für Keystore und Schlüssel |
+| `ANDROID_KEYSTORE_BASE64` | Keystore file, base64-encoded (alias `imposter`) |
+| `ANDROID_KEYSTORE_PASSWORD` | Password for keystore and key |
 
-Fehlen die Secrets, signiert der Build mit einem Testschlüssel und warnt im Log. Den Keystore sicher aufbewahren: Geht er verloren, müssen alle einmal neu installieren.
+Without the secrets, the build signs with a test key and warns in the log. Keep the keystore safe: if it is lost, everyone has to reinstall once.
 
-**Update-Suche.** Die App fragt `api.github.com/repos/KlimaRitter/Imposter/releases/latest` ohne Anmeldung ab. Das funktioniert nur, solange das Repo **öffentlich** ist. Ist es privat, findet die App keine Updates, und auch der Download-Link braucht ein GitHub-Login.
+**Update check.** The app queries `api.github.com/repos/KlimaRitter/Imposter/releases/latest` without logging in. This only works while the repo is **public**. If it is private, the app finds no updates, and the download link requires a GitHub login too.
 
-## Entwickeln
+## Developing
 
 ```bash
 flutter pub get
-flutter run                       # Gerät oder Emulator
-flutter test                      # Logik-, Ablauf- und Update-Tests
-flutter build web --release --base-href "/Imposter/"   # PWA wie auf GitHub Pages
-dart run flutter_launcher_icons   # App-Icons aus assets/icon/ neu erzeugen
+flutter run                       # device or emulator
+flutter test                      # logic, flow and update tests
+flutter build web --release --base-href "/Imposter/"   # PWA as on GitHub Pages
+dart run flutter_launcher_icons   # regenerate app icons from assets/icon/
 ```
 
-Getestet mit Flutter 3.50 (Dart 3.14). Ab Flutter 3.47 kommen die Material-Widgets aus dem Paket `material_ui`. Lokale Builds haben keine Build-Nummer, gelten als „Testversion“ und suchen nicht von selbst nach Updates.
+Tested with Flutter 3.50 (Dart 3.14). From Flutter 3.47, the Material widgets come from the `material_ui` package. Local builds have no build number, count as a “test version” and do not look for updates on their own.
 
 ```
 lib/
-  main.dart                  App-Start, Sprache, Update-Suche beim Start
-  theme.dart                 Farben und Schriften (Groovy Seventies)
-  state/app_state.dart       Spielzustand, Regeln, Punkte, Verlauf, Speicherung
-  state/updater.dart         Update-Suche über GitHub-Releases
-  state/share_code.dart      Kategorie ↔ Link (#k=…), Grenzen gegen kaputte Links
-  data/words.dart            Lädt die Wortlisten
-  l10n/strings.dart          Alle Texte in 6 Sprachen
-  screens/                   Start, Weitergeben, Diskussion, Auflösung, Punkte, Kategorien, Teilen/Import, Einstellungen
-  widgets/groovy.dart        Farben, Regenbogen-Bögen, Retro-Sonne, Verlaufs-Buttons
-  widgets/score_table.dart   Punktestand- und Runden-Tabelle
-  widgets/update_ui.dart     Update-Hinweis und Abschnitt in den Einstellungen
+  main.dart                  app start, language, update check at startup
+  theme.dart                 colors and fonts (Groovy Seventies)
+  state/app_state.dart       game state, rules, scores, history, persistence
+  state/updater.dart         update check via GitHub releases
+  state/share_code.dart      category ↔ link (#k=…), limits against broken links
+  data/words.dart            loads the word lists
+  l10n/strings.dart          all texts in 6 languages
+  screens/                   home, pass, discussion, reveal, scores, categories, share/import, settings
+  widgets/groovy.dart        colors, rainbow arcs, retro sun, gradient buttons
+  widgets/score_table.dart   score and round tables
+  widgets/update_ui.dart     update hint and section in settings
 assets/
-  words/                     categories.json und je Kategorie eine .tsv (eine Zeile = ein Begriff in allen 6 Sprachen)
+  words/                     categories.json and one .tsv per category (one line = one term in all 6 languages)
   fonts/                     Shrikhand, DM Sans, Noto Sans Arabic (OFL)
-  icon/                      App-Icon als SVG und PNG-Ebenen
-web/                         PWA: index.html (iOS-Meta-Tags), manifest.json (Icon, Vollbild, Petrol #0C3D40), Icons
-docs/design/                 Designvorschläge und Entscheidung für „Groovy Seventies“
+  icon/                      app icon as SVG and PNG layers
+web/                         PWA: index.html (iOS meta tags, install popup), manifest.json (icon, full screen, petrol #0C3D40), icons
+docs/design/                 design proposals and the decision for “Groovy Seventies”
 ```
 
-### Wörter ergänzen
+### Adding words
 
-Jede Zeile einer `.tsv`-Datei ist ein Begriff in allen sechs Sprachen, durch Tabs getrennt, Reihenfolge `de en es it tr ar`. Ein Test prüft, dass jede Kategorie in jeder Sprache genau 100 eindeutige Wörter hat; wer die Anzahl ändert, passt `test/app_test.dart` an. Für eine neue Kategorie eine neue `.tsv` anlegen und in `categories.json` eintragen.
+Each line of a `.tsv` file is one term in all six languages, separated by tabs, in the order `de en es it tr ar`. A test checks that every category has exactly 100 unique words in every language; if you change the count, adjust `test/app_test.dart`. For a new category, add a new `.tsv` and register it in `categories.json`.
 
-## Lizenzen
+## Licenses
 
-Schriften: Shrikhand, DM Sans und Noto Sans Arabic unter der SIL Open Font License (Lizenztexte in `assets/fonts/`).
+Fonts: Shrikhand, DM Sans and Noto Sans Arabic under the SIL Open Font License (license texts in `assets/fonts/`).

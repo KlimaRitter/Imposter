@@ -43,6 +43,48 @@
 
   <title>Imposter</title>
   <link rel="manifest" href="manifest.json">
+
+  <!-- Installations-Hinweis als Popup, Farben wie das App-Theme (Groovy Seventies) -->
+  <style>
+    #install-hinweis {
+      position: fixed;
+      left: 50%;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      transform: translateX(-50%);
+      width: min(92vw, 400px);
+      box-sizing: border-box;
+      padding: 16px 18px;
+      border-radius: 20px;
+      background: #0F5457;
+      color: #FFF1DC;
+      font-family: system-ui, sans-serif;
+      border: 1px solid rgba(255, 241, 220, 0.25);
+      box-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      z-index: 1000;
+    }
+    #install-hinweis[hidden] { display: none; }
+    #install-hinweis-text { margin: 0 0 12px; font-size: 15px; line-height: 1.45; }
+    #install-hinweis-knopf { display: flex; gap: 10px; justify-content: flex-end; }
+    #install-ok {
+      border: 0;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      color: #2A1236;
+      background: linear-gradient(90deg, #F9C74F, #F3722C, #E0457B);
+    }
+    #install-spaeter {
+      border: 1px solid rgba(255, 241, 220, 0.4);
+      border-radius: 999px;
+      padding: 10px 18px;
+      font: inherit;
+      cursor: pointer;
+      color: #FFF1DC;
+      background: transparent;
+    }
+  </style>
 </head>
 <body>
   <!--
@@ -53,6 +95,118 @@
     For more details:
     * https://docs.flutter.dev/platform-integration/web/initialization
   -->
+  <div id="install-hinweis" role="dialog" aria-live="polite" hidden>
+    <p id="install-hinweis-text"></p>
+    <div id="install-hinweis-knopf">
+      <button id="install-ok" type="button"></button>
+      <button id="install-spaeter" type="button"></button>
+    </div>
+  </div>
+  <script>
+  (function () {
+    'use strict';
+    // Texte in denselben sechs Sprachen wie die App, Auswahl über die Browser-Sprache.
+    var TEXTE = {
+      de: {
+        frag: 'Imposter jetzt als App installieren? Mit eigenem Icon auf dem Startbildschirm und im Vollbild – ganz ohne App Store.',
+        ios: 'Imposter als App installieren: unten auf „Teilen“ tippen, dann „Zum Home-Bildschirm hinzufügen“ wählen.',
+        ok: 'Installieren', spaeter: 'Später', verstanden: 'Verstanden'
+      },
+      en: {
+        frag: 'Install Imposter as an app? It gets its own icon on the home screen and opens full screen – no app store needed.',
+        ios: 'To install Imposter as an app: tap “Share” below, then “Add to Home Screen”.',
+        ok: 'Install', spaeter: 'Later', verstanden: 'Got it'
+      },
+      es: {
+        frag: '¿Instalar Imposter como app? Tendrá su propio icono en la pantalla de inicio y se abrirá a pantalla completa, sin tiendas de aplicaciones.',
+        ios: 'Para instalar Imposter como app: toca «Compartir» abajo y luego «Añadir a pantalla de inicio».',
+        ok: 'Instalar', spaeter: 'Más tarde', verstanden: 'Entendido'
+      },
+      it: {
+        frag: 'Installare Imposter come app? Avrà la sua icona sulla schermata Home e si aprirà a schermo intero, senza app store.',
+        ios: 'Per installare Imposter come app: tocca «Condividi» in basso, poi «Aggiungi a Home».',
+        ok: 'Installa', spaeter: 'Dopo', verstanden: 'Capito'
+      },
+      tr: {
+        frag: 'Imposter uygulamasını yükleyelim mi? Ana ekranda kendi simgesiyle yer alır ve tam ekranda açılır – uygulama mağazası gerekmez.',
+        ios: 'Imposter’ı uygulama olarak yüklemek için: aşağıda «Paylaş»a, ardından «Ana Ekrana Ekle»ye dokun.',
+        ok: 'Yükle', spaeter: 'Sonra', verstanden: 'Anladım'
+      },
+      ar: {
+        frag: 'هل تريد تثبيت Imposter كتطبيق؟ سيكون له أيقونة على الشاشة الرئيسية ويفتح بملء الشاشة – دون متجر تطبيقات.',
+        ios: 'لتثبيت Imposter كتطبيق: اضغط على «مشاركة» في الأسفل ثم «إضافة إلى الشاشة الرئيسية».',
+        ok: 'تثبيت', spaeter: 'لاحقًا', verstanden: 'حسنًا'
+      }
+    };
+    var SPEICHER = 'imposter-install-hinweis-aus';
+
+    var box = document.getElementById('install-hinweis');
+    var textfeld = document.getElementById('install-hinweis-text');
+    var ok = document.getElementById('install-ok');
+    var spaeter = document.getElementById('install-spaeter');
+    var sprache = (navigator.language || 'en').slice(0, 2).toLowerCase();
+    var text = TEXTE[sprache] || TEXTE.en;
+    var ereignis = null;
+    var planar = null;
+
+    function schonInstalliert() {
+      return window.matchMedia('(display-mode: standalone)').matches ||
+        window.navigator.standalone === true;
+    }
+    function ausgeblendet() {
+      try { return window.localStorage.getItem(SPEICHER) === '1'; }
+      catch (e) { return false; }
+    }
+    function verbergen() {
+      box.hidden = true;
+      try { window.localStorage.setItem(SPEICHER, '1'); } catch (e) {}
+    }
+    function zeigen() {
+      if (!planar || schonInstalliert() || ausgeblendet()) { return; }
+      textfeld.textContent = planar.ios ? text.ios : text.frag;
+      ok.textContent = text.ok;
+      ok.hidden = planar.ios;
+      spaeter.textContent = planar.ios ? text.verstanden : text.spaeter;
+      box.hidden = false;
+    }
+    function vormerken(ios) {
+      if (planar) { return; }
+      planar = { ios: ios };
+      // Erst zeigen, wenn die Seite geladen ist, damit das Popup nicht den Start überdeckt.
+      if (document.readyState === 'complete') {
+        zeigen();
+      } else {
+        window.addEventListener('load', function () {
+          window.setTimeout(zeigen, 2500);
+        });
+      }
+    }
+
+    // Android/Desktop: Browser liefert das Installationsereignis mit.
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      ereignis = e;
+      vormerken(false);
+    });
+    window.addEventListener('appinstalled', verbergen);
+
+    ok.addEventListener('click', function () {
+      if (!ereignis) { return; }
+      ereignis.prompt();
+      ereignis.userChoice.then(function () {
+        ereignis = null;
+        verbergen();
+      });
+    });
+    spaeter.addEventListener('click', verbergen);
+
+    // iPhone/iPad kennen beforeinstallprompt nicht, dort den manuellen Weg erklären.
+    var ios = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    if (ios) { vormerken(true); }
+    if (sprache === 'ar') { box.setAttribute('dir', 'rtl'); }
+  })();
+  </script>
   <script src="flutter_bootstrap.js" async></script>
 </body>
 </html>

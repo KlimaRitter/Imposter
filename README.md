@@ -42,6 +42,8 @@ Auf dem Android-Handy **[Releases → neueste Version](../../releases/latest)** 
 
 Spätere Updates meldet die App selbst. Ein Tipp auf **Herunterladen**, dann die APK öffnen und **Aktualisieren** wählen.
 
+**Ohne Android** geht es auch im Browser: **[Web-Version öffnen](https://klimaritter.github.io/Imposter/)**. Die Web-Version (PWA) läuft auf jedem Handy, auch auf dem iPhone – genau wie die APK, nur ohne Update-Suche, der Browser holt sich die neue Version beim Neuladen selbst. Über **Teilen → Zum Home-Bildschirm hinzufügen** landet sie mit eigenem Icon als App auf dem Startbildschirm und öffnet dort im Vollbild. Geteilte Kategorien-Links öffnen diese Web-Version, damit der Import auf dem iPhone klappt.
+
 > **Einmalig neu installieren:** `build-1` und alle `design-…`-Vorabversionen waren mit wechselnden Testschlüsseln signiert. Android nimmt darauf kein Update an. Deinstalliere sie einmal und installiere die neue Version, danach klappen Updates direkt.
 
 ## Wie Releases entstehen
@@ -51,6 +53,8 @@ GitHub Actions baut bei jedem Push die App (`.github/workflows/apk.yml`): Analys
 - **Push auf `main`** → Release `build-<n>`, als „Latest“ markiert. Nur diese Releases meldet die App als Update.
 - **Push auf `design/…`** → Vorabversion `design-<n>` zum Ausprobieren.
 - Von Hand: **Actions → APK bauen → Run workflow**.
+
+Die **Web-Version** baut ein zweiter Workflow (`.github/workflows/pwa.yml`): Bei jedem Push auf `main` läuft `flutter build web --release --base-href "/Imposter/"` und veröffentlicht `build/web` über GitHub Pages auf **<https://klimaritter.github.io/Imposter/>**. Vorher muss in den Repo-Einstellungen unter **Settings → Pages** als Quelle „GitHub Actions“ stehen. Von Hand: **Actions → PWA veröffentlichen → Run workflow**.
 
 `<n>` ist die Nummer des Workflow-Laufs. Sie wird als Build-Nummer in die App eingebaut (`--dart-define=BUILD_NUMBER`), die App vergleicht sie mit dem neuesten Release.
 
@@ -71,6 +75,7 @@ Fehlen die Secrets, signiert der Build mit einem Testschlüssel und warnt im Log
 flutter pub get
 flutter run                       # Gerät oder Emulator
 flutter test                      # Logik-, Ablauf- und Update-Tests
+flutter build web --release --base-href "/Imposter/"   # PWA wie auf GitHub Pages
 dart run flutter_launcher_icons   # App-Icons aus assets/icon/ neu erzeugen
 ```
 
@@ -93,6 +98,7 @@ assets/
   words/                     categories.json und je Kategorie eine .tsv (eine Zeile = ein Begriff in allen 6 Sprachen)
   fonts/                     Shrikhand, DM Sans, Noto Sans Arabic (OFL)
   icon/                      App-Icon als SVG und PNG-Ebenen
+web/                         PWA: index.html (iOS-Meta-Tags), manifest.json (Icon, Vollbild, Petrol #0C3D40), Icons
 docs/design/                 Designvorschläge und Entscheidung für „Groovy Seventies“
 ```
 

@@ -22,7 +22,7 @@
 2. **Pass the phone on.** Whoever is up next holds a finger on the card to see the word. The imposter only sees “You are the imposter” and, if enabled, the category as a hint.
 3. **Say one word each**, something that fits the secret word without giving it away. The imposter has to bluff.
 4. **Discuss and vote.** Everyone points at their suspect at the same time.
-5. **Reveal and score.** Imposter not caught: +2 for the imposter. Caught but guessed the word: +1 for the imposter. Caught and guessed wrong: +1 for everyone else.
+5. **Reveal and score.** Each imposter is scored separately: not caught +2, caught but guessed the word +1, caught and guessed wrong 0. Each non-imposter with a correct tip gets +1.
 
 ## What the app can do
 

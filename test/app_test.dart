@@ -5,6 +5,7 @@ import 'dart:io';
 import 'package:imposter/data/words.dart';
 import 'package:imposter/l10n/strings.dart';
 import 'package:imposter/main.dart';
+import 'package:imposter/screens/result_screen.dart';
 import 'package:imposter/state/app_state.dart';
 import 'package:imposter/widgets/groovy.dart';
 import 'package:material_ui/material_ui.dart';
@@ -118,28 +119,69 @@ void main() {
       expect(words.toSet().length, 3);
     });
 
-    test('Punkte je Ausgang', () async {
+    test('Punkte je Ausgang und richtiger Tipp', () async {
       final s = await freshState();
       for (final n in ['A', 'B', 'C']) {
         s.addPlayer(n);
       }
       final r = s.startRound();
       final imp = r.imposterNames.single;
-      final others = r.players.where((p) => p != imp);
+      final others = r.players.where((p) => p != imp).toList();
 
-      s.recordOutcome(Outcome.imposterWon);
-      expect(s.scores[imp], 2);
-      s.recordOutcome(Outcome.imposterGuessed);
-      expect(s.scores[imp], 3);
-      s.recordOutcome(Outcome.groupWon);
-      expect(s.scores[imp], 3);
-      for (final o in others) {
-        expect(s.scores[o], 1);
+      void record(Outcome outcome, Set<String> correctTips) {
+        s.recordResult(
+          RoundResult(
+            imposterOutcomes: {imp: outcome},
+            correctTips: correctTips,
+          ),
+        );
       }
+
+      record(Outcome.imposterWon, {});
+      expect(s.scores[imp], 2);
+      record(Outcome.imposterGuessed, {others[0]});
+      expect(s.scores[imp], 3);
+      expect(s.scores[others[0]], 1);
+      expect(s.scores[others[1]] ?? 0, 0);
+      record(Outcome.groupWon, {others[1]});
+      expect(s.scores[imp], 3);
+      expect(s.scores[others[0]], 1);
+      expect(s.scores[others[1]], 1);
       expect(s.roundsPlayed, 3);
       expect(s.leaderboard.first, (imp, 3));
       s.resetScores();
       expect(s.roundsPlayed, 0);
+    });
+
+    test('Mehrere Imposter werden einzeln gewertet', () async {
+      final s = await freshState();
+      for (final n in ['A', 'B', 'C', 'D', 'E']) {
+        s.addPlayer(n);
+      }
+      s.setImposterCount(2);
+      final r = s.startRound();
+      final imposters = r.imposterNames;
+      final others = r.players
+          .where((p) => !r.imposterNames.contains(p))
+          .toList();
+
+      s.recordResult(
+        RoundResult(
+          imposterOutcomes: {
+            imposters[0]: Outcome.imposterWon,
+            imposters[1]: Outcome.groupWon,
+          },
+          correctTips: {others[0], imposters[0]},
+        ),
+      );
+
+      expect(s.scores[imposters[0]], 2);
+      expect(s.scores[imposters[1]] ?? 0, 0);
+      expect(s.scores[others[0]], 1);
+      expect(s.scores[others[1]] ?? 0, 0);
+      expect(s.scores[others[2]] ?? 0, 0);
+      expect(s.roundsPlayed, 1);
+      expect(s.history.single.imposters, r.imposterNames.toSet());
     });
 
     test('Eigene Kategorien: Wörter parsen, löschen, rückgängig', () async {
@@ -173,6 +215,54 @@ void main() {
       expect(again.themeMode, ThemeMode.dark);
       expect(again.customCategories.single.words, ['Sofa', 'Spüle']);
     });
+  });
+
+  testWidgets('Auflösung wertet jeden Imposter einzeln', (tester) async {
+    final l = L('de');
+    final s = (await tester.runAsync(() => freshState()))!;
+    s.markIntroSeen();
+    for (final n in ['A', 'B', 'C', 'D']) {
+      s.addPlayer(n);
+    }
+    s.setImposterCount(2);
+    final r = s.startRound();
+    final imposters = r.imposterNames;
+    final others = r.players
+        .where((p) => !r.imposterNames.contains(p))
+        .toList();
+    tester.view.physicalSize = const Size(1170, 2532);
+    tester.view.devicePixelRatio = 3;
+    addTearDown(tester.view.reset);
+
+    await tester.pumpWidget(ImposterApp(state: s));
+    await tester.pumpAndSettle();
+    final navigator = tester.state<NavigatorState>(find.byType(Navigator));
+    navigator.push(MaterialPageRoute(builder: (_) => const ResultScreen()));
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text(l.t('showImposters')));
+    await tester.pumpAndSettle();
+    for (final key in [
+      'outcome-${imposters[0]}-imposterWon',
+      'outcome-${imposters[1]}-groupWon',
+      'tip-${others[0]}',
+    ]) {
+      await tester.ensureVisible(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey(key)));
+      await tester.pumpAndSettle();
+    }
+
+    expect(s.roundsPlayed, 0);
+    await tester.tap(find.text(l.t('changeSetup')));
+    await tester.pumpAndSettle();
+
+    expect(s.roundsPlayed, 1);
+    expect(s.scores[imposters[0]], 2);
+    expect(s.scores[imposters[1]] ?? 0, 0);
+    expect(s.scores[others[0]], 1);
+    expect(s.scores[others[1]] ?? 0, 0);
+    expect(tester.takeException(), isNull);
   });
 
   for (final lang in ['de', 'ar']) {
@@ -211,6 +301,7 @@ void main() {
       await tester.tap(find.text(l.t('startRound')));
       await tester.pumpAndSettle();
       final r = s.round!;
+      final other = r.players.firstWhere((p) => p != r.imposterNames.single);
       // Das Wort kommt aus der Liste der aktuellen Sprache.
       expect(s.bank.words(r.category.id, lang), contains(r.word));
 
@@ -259,11 +350,16 @@ void main() {
       await tester.pumpAndSettle();
       await tester.tap(find.text(l.t('caughtWrong')));
       await tester.pumpAndSettle();
+      await tester.ensureVisible(find.byKey(ValueKey('tip-$other')));
+      await tester.pumpAndSettle();
+      await tester.tap(find.byKey(ValueKey('tip-$other')));
+      await tester.pumpAndSettle();
       await tester.tap(find.text(l.t('changeSetup')));
       await tester.pumpAndSettle();
 
       expect(s.roundsPlayed, 1);
       expect(s.scores[r.imposterNames.single] ?? 0, 0);
+      expect(s.scores[other], 1);
       expect(find.text(l.t('newRound')), findsOneWidget);
       expect(tester.takeException(), isNull);
     });

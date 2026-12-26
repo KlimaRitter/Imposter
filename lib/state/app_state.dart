@@ -64,6 +64,13 @@ class Round {
 
 enum Outcome { imposterWon, imposterGuessed, groupWon }
 
+class RoundResult {
+  RoundResult({required this.imposterOutcomes, required this.correctTips});
+
+  final Map<String, Outcome> imposterOutcomes;
+  final Set<String> correctTips;
+}
+
 /// Eine gewertete Runde für die Tabelle: wer mitspielte, wer Imposter war,
 /// wer wie viele Punkte bekam.
 class RoundRecord {
@@ -421,12 +428,10 @@ class AppState extends ChangeNotifier {
     return round!;
   }
 
-  /// Punkte: Imposter unentdeckt +2 · enttarnt, aber Wort erraten +1 ·
-  /// enttarnt und nicht erraten: alle anderen +1.
-  void recordOutcome(Outcome o) {
+  void recordResult(RoundResult result) {
     final r = round;
     if (r == null) return;
-    final pts = pointsFor(r, o);
+    final pts = pointsFor(r, result);
     pts.forEach((name, p) => scores[name] = (scores[name] ?? 0) + p);
     history.add(RoundRecord(imposters: r.imposterNames.toSet(), points: pts));
     if (history.length > maxHistory) history.removeAt(0);
@@ -434,15 +439,24 @@ class AppState extends ChangeNotifier {
     _save();
   }
 
-  /// Punkte, die jede Person der Runde für dieses Ergebnis bekäme.
-  static Map<String, int> pointsFor(Round r, Outcome o) => {
-    for (var i = 0; i < r.players.length; i++)
-      r.players[i]: switch (o) {
-        Outcome.imposterWon => r.isImposter(i) ? 2 : 0,
-        Outcome.imposterGuessed => r.isImposter(i) ? 1 : 0,
-        Outcome.groupWon => r.isImposter(i) ? 0 : 1,
-      },
-  };
+  static Map<String, int> pointsFor(Round r, RoundResult result) {
+    final points = {for (final name in r.players) name: 0};
+    final imposters = r.imposterNames.toSet();
+    for (final name in imposters) {
+      final outcome = result.imposterOutcomes[name];
+      if (outcome == Outcome.imposterWon) {
+        points[name] = 2;
+      } else if (outcome == Outcome.imposterGuessed) {
+        points[name] = 1;
+      }
+    }
+    for (final name in result.correctTips) {
+      if (points.containsKey(name) && !imposters.contains(name)) {
+        points[name] = points[name]! + 1;
+      }
+    }
+    return points;
+  }
 
   /// Rangliste der aktuellen Spieler (auch mit 0 Punkten).
   List<(String, int)> get leaderboard {

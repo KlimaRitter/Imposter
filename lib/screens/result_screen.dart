@@ -16,16 +16,26 @@ class ResultScreen extends StatefulWidget {
 
 class _ResultScreenState extends State<ResultScreen> {
   bool _revealed = false;
-  Outcome? _outcome;
+  final _outcomes = <String, Outcome>{};
+  final _correctTips = <String>{};
 
   void _reveal() {
     HapticFeedback.heavyImpact();
     setState(() => _revealed = true);
   }
 
+  RoundResult? _result(Round r) {
+    if (!r.imposterNames.every(_outcomes.containsKey)) return null;
+    return RoundResult(
+      imposterOutcomes: Map.of(_outcomes),
+      correctTips: Set.of(_correctTips),
+    );
+  }
+
   void _commit() {
     final s = AppScope.read(context);
-    if (_outcome != null) s.recordOutcome(_outcome!);
+    final result = _result(s.round!);
+    if (result != null) s.recordResult(result);
   }
 
   void _nextRound() {
@@ -45,9 +55,20 @@ class _ResultScreenState extends State<ResultScreen> {
     Navigator.of(context).pop();
   }
 
-  List<StandingRow> _standings(Round r) {
+  void _setOutcome(String name, Outcome outcome) {
+    setState(() => _outcomes[name] = outcome);
+  }
+
+  void _toggleCorrectTip(String name) {
+    HapticFeedback.selectionClick();
+    setState(() {
+      if (!_correctTips.remove(name)) _correctTips.add(name);
+    });
+  }
+
+  List<StandingRow> _standings(Round r, RoundResult? result) {
     final s = AppScope.read(context);
-    final pts = _outcome == null ? null : AppState.pointsFor(r, _outcome!);
+    final pts = result == null ? null : AppState.pointsFor(r, result);
     return [
       for (var i = 0; i < r.players.length; i++)
         StandingRow(
@@ -66,6 +87,7 @@ class _ResultScreenState extends State<ResultScreen> {
     final tt = Theme.of(context).textTheme;
     final names = r.imposterNames;
     final multi = names.length > 1;
+    final result = _result(r);
 
     return PopScope(
       canPop: false,
@@ -190,44 +212,78 @@ class _ResultScreenState extends State<ResultScreen> {
                               ),
                             ),
                             const SizedBox(height: 12),
-                            _OutcomeTile(
-                              selected: _outcome == Outcome.imposterWon,
-                              icon: Icons.theater_comedy_rounded,
-                              title: multi
-                                  ? context.l.t('notCaughtMulti')
-                                  : context.l.t('notCaughtOne', {
-                                      'name': names.first,
-                                    }),
-                              points: context.l.t('plus2For', {
-                                'who': multi
-                                    ? context.l.t('theImposters')
-                                    : names.first,
-                              }),
-                              onTap: () => setState(
-                                () => _outcome = Outcome.imposterWon,
+                            for (final name in names) ...[
+                              Padding(
+                                padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                                child: Text(
+                                  name,
+                                  style: tt.titleMedium?.copyWith(
+                                    fontWeight: FontWeight.w700,
+                                  ),
+                                ),
+                              ),
+                              _OutcomeTile(
+                                key: ValueKey('outcome-$name-imposterWon'),
+                                selected:
+                                    _outcomes[name] == Outcome.imposterWon,
+                                icon: Icons.theater_comedy_rounded,
+                                title: context.l.t('notCaught'),
+                                points: context.l.t('plus2For', {'who': name}),
+                                onTap: () =>
+                                    _setOutcome(name, Outcome.imposterWon),
+                              ),
+                              _OutcomeTile(
+                                key: ValueKey('outcome-$name-imposterGuessed'),
+                                selected:
+                                    _outcomes[name] == Outcome.imposterGuessed,
+                                icon: Icons.lightbulb_outline_rounded,
+                                title: context.l.t('caughtGuessed'),
+                                points: context.l.t('plus1For', {'who': name}),
+                                onTap: () =>
+                                    _setOutcome(name, Outcome.imposterGuessed),
+                              ),
+                              _OutcomeTile(
+                                key: ValueKey('outcome-$name-groupWon'),
+                                selected: _outcomes[name] == Outcome.groupWon,
+                                icon: Icons.groups_rounded,
+                                title: context.l.t('caughtWrong'),
+                                points: context.l.t('noPoints'),
+                                onTap: () =>
+                                    _setOutcome(name, Outcome.groupWon),
+                              ),
+                            ],
+                            const SizedBox(height: 16),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                context.l.t('correctTips'),
+                                style: tt.titleMedium,
                               ),
                             ),
-                            _OutcomeTile(
-                              selected: _outcome == Outcome.imposterGuessed,
-                              icon: Icons.lightbulb_outline_rounded,
-                              title: context.l.t('caughtGuessed'),
-                              points: context.l.t('plus1For', {
-                                'who': multi
-                                    ? context.l.t('theImposters')
-                                    : names.first,
-                              }),
-                              onTap: () => setState(
-                                () => _outcome = Outcome.imposterGuessed,
+                            const SizedBox(height: 4),
+                            Padding(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 4,
+                              ),
+                              child: Text(
+                                context.l.t('correctTipsBody'),
+                                style: tt.bodyMedium?.copyWith(
+                                  color: cs.onSurfaceVariant,
+                                ),
                               ),
                             ),
-                            _OutcomeTile(
-                              selected: _outcome == Outcome.groupWon,
-                              icon: Icons.groups_rounded,
-                              title: context.l.t('caughtWrong'),
-                              points: context.l.t('plus1Others'),
-                              onTap: () =>
-                                  setState(() => _outcome = Outcome.groupWon),
-                            ),
+                            const SizedBox(height: 12),
+                            for (final name in r.players.where(
+                              (name) => !names.contains(name),
+                            ))
+                              _CorrectTipTile(
+                                key: ValueKey('tip-$name'),
+                                name: name,
+                                selected: _correctTips.contains(name),
+                                onTap: () => _toggleCorrectTip(name),
+                              ),
                             const SizedBox(height: 24),
                             Padding(
                               padding: const EdgeInsets.symmetric(
@@ -238,7 +294,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                 style: tt.titleMedium,
                               ),
                             ),
-                            if (_outcome == null)
+                            if (result == null)
                               Padding(
                                 padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
                                 child: Text(
@@ -249,7 +305,7 @@ class _ResultScreenState extends State<ResultScreen> {
                                 ),
                               ),
                             const SizedBox(height: 12),
-                            StandingsTable(rows: _standings(r)),
+                            StandingsTable(rows: _standings(r, result)),
                           ],
                         ),
                       ),
@@ -272,7 +328,7 @@ class _ResultScreenState extends State<ResultScreen> {
                               child: GroovyButton(
                                 onPressed: _nextRound,
                                 icon: Icons.replay_rounded,
-                                label: _outcome == null
+                                label: result == null
                                     ? context.l.t('nextRoundNoPts')
                                     : context.l.t('nextRound'),
                               ),
@@ -412,8 +468,47 @@ class _ImposterCard extends StatelessWidget {
   }
 }
 
+class _CorrectTipTile extends StatelessWidget {
+  const _CorrectTipTile({
+    super.key,
+    required this.name,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final String name;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Card(
+      margin: const EdgeInsets.only(bottom: 8),
+      color: selected ? cs.secondaryContainer : cs.surfaceContainer,
+      child: ListTile(
+        leading: Icon(
+          selected
+              ? Icons.check_circle_rounded
+              : Icons.radio_button_unchecked_rounded,
+          color: selected ? cs.secondary : cs.onSurfaceVariant,
+        ),
+        title: Text(name),
+        subtitle: Text(context.l.t('plus1CorrectTip')),
+        trailing: Checkbox(
+          value: selected,
+          onChanged: (_) => onTap(),
+          semanticLabel: '${context.l.t('correctTips')}: $name',
+        ),
+        onTap: onTap,
+      ),
+    );
+  }
+}
+
 class _OutcomeTile extends StatelessWidget {
   const _OutcomeTile({
+    super.key,
     required this.selected,
     required this.icon,
     required this.title,
@@ -435,7 +530,6 @@ class _OutcomeTile extends StatelessWidget {
       padding: const EdgeInsets.only(bottom: 8),
       child: Semantics(
         selected: selected,
-        inMutuallyExclusiveGroup: true,
         child: Material(
           color: selected ? cs.secondaryContainer : cs.surfaceContainer,
           shape: RoundedRectangleBorder(
